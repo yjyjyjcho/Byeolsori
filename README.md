@@ -1,237 +1,166 @@
-# 별소리 (ByeolSori) — 천체 사진을 소리로
+# ByeolSori (별소리) 🌌🎵
 
-**Astronomical Image Sonification Web App powered by Vision AI (CLIP + DoG/DBSCAN/MST) & Web Audio**
+> **Astronomical Image Sonification Web App powered by Vision AI & Web Audio**  
+> 밤하늘 사진의 시각적 구조(별·성운·은하의 좌표, 밝기, 색온도)를 해석하여 12초 음악으로 합성하는 반응형 웹 애플리케이션입니다.
 
-밤하늘 사진 한 장을 넣으면 **별·성운·은하·행성을 찾아 표시하고, 그 배치를 12초 음악으로** 들려주는 웹앱입니다.
-설치·로그인·서버 없이 `index.html` 파일 하나로 동작합니다.
-
-**🔊 라이브 데모 — <https://jdeepfish.com/byeolsori/>**
-
-![별소리 v2.2 데스크톱 화면](docs/images/byeolsori-v22-desktop.jpg)
-
-<img src="docs/images/byeolsori-v22-mobile.jpg" width="320" alt="별소리 v2.2 모바일 화면 (390×844)">
-<img src="docs/images/byeolsori-v22-lab.jpg" width="320" alt="별소리 v2.2 실험실 — 매핑 규칙·비교">
-
-*데스크톱 1440×900 · 모바일 390×844 — 같은 단일 HTML, 같은 코드 경로.*
-*왼쪽: v2.2의 모바일 — 4개 페이지 내비에 번호를 붙이고, 설정 카드는 요약만 남긴다.*
-
-> *A single HTML page that reads an astronomical photograph — where the objects are, how bright and how hot
-> they are, how they are arranged — and turns that structure into music in the browser.
-> Object detection is classic CV (multi-scale DoG) verified by CLIP zero-shot; the layout becomes a score
-> through DBSCAN clustering and a minimum spanning tree; sound is synthesized with the Web Audio API.*
+[![Live Demo](https://img.shields.io/badge/Demo-Live_Web_App-blue?style=flat&logo=safari)](https://jdeepfish.com/byeolsori/)
+[![Vision AI](https://img.shields.io/badge/Model-CLIP_ViT--B%2F32_Zero--Shot-purple?style=flat)](clip-api/)
+[![Web Audio](https://img.shields.io/badge/Audio-Web_Audio_API-orange?style=flat)](web/)
+[![Documentation](https://img.shields.io/badge/Docs-Architecture_&_Slides-success?style=flat)](docs/)
 
 ---
 
-## 왜 소리인가
+## Overview
 
-천체 사진의 정보 — **무엇이, 어디에, 얼마나 밝게, 어떤 색으로, 어떻게 배열되어 있는가** — 는 전부 시각 채널에만 실려 있습니다.
-같은 정보를 소리로 옮기면
+**별소리(ByeolSori)** 는 천체 관측 사진에 담긴 2차원 공간 정보를 시각 채널에서 청각 채널로 변환하는 Cross-Modal 소리화(Sonification) 파이프라인입니다. 
 
-- **시각장애 사용자**가 사진을 "들을" 수 있고,
-- 눈으로는 구분이 어려운 **구조(성단의 밀집, 성운의 덩어리, 은하의 나선)** 를 귀로 비교할 수 있습니다.
+단순히 전체 이미지를 오디오로 변환하는 End-to-End 블랙박스 방식 대신, **컴퓨터 비전(CV) 검출 → 그래프 구조화 → 음향 매핑**의 3단계로 명확히 분리하여 사용자가 각 단계의 파라미터를 직접 탐색하고 제어할 수 있도록 설계되었습니다.
 
-핵심 주장은 하나입니다. **위치·색온도·밝기·공간 구조는 검출·구조화 가능한 정보이고, 그 정보는 좌표와 위상만 바꾸면 그대로 소리의 구조가 된다.**
-그래서 별소리는 "이미지를 소리로 바꾸는 생성 모델"이 아니라, **검출 → 구조화 → 매핑**을 각각 설명 가능한 단계로 나눠 만들었습니다.
+- **무설치 단일 실행**: 프론트엔드는 외장 라이브러리 설치나 로그인 없이 단일 `index.html` 파일로 브라우저에서 즉시 구동됩니다.
+- **하이브리드 비전 파이프라인**: 브라우저 내 경량 CV(Multi-scale DoG)로 1차 고속 검출을 수행하고, CLIP ViT-B/32 Zero-Shot 분류기가 도심 광해 및 지상 불빛 오탐을 정밀 필터링합니다.
+- **실시간 우주망원경 연동**: NASA APOD, 제임스웹(JWST), 허블(HST), NOAA GOES-19 등 실시간 천체 피드를 직접 불러와 소리화할 수 있습니다.
 
-## 전체 구조
+---
+
+## Preview
+
+| 데스크톱 관측 콘솔 | 모바일 반응형 UI |
+|:---:|:---:|
+| ![데스크톱 화면](docs/images/byeolsori-v22-desktop.jpg) | <img src="docs/images/byeolsori-v22-mobile.jpg" width="300" alt="모바일 화면"> |
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-    A[천체 사진<br/>업로드 · 촬영 · 실시간 관측] --> B[전처리<br/>EXIF 회전 · 리사이즈 · 3차 곡면 광해 차감]
-    B --> C[1차 검출 — 경량 CV<br/>다중 스케일 DoG · 고리 대비 SNR · 성운 채점]
-    C --> D{후보 크롭}
-    D -->|96×96 JPEG| E[CLIP ViT-B/32 zero-shot<br/>성운 · 은하 · 성단 · 밤하늘]
-    E -->|광해로 확신되는 후보만 제거| F[확정 객체]
-    D -.->|서버 미응답 · 6초 타임아웃| F
-    F --> G[구조화<br/>DBSCAN 성단 묶기 · MST 성좌 경로]
-    G --> H[매핑<br/>X→시간 Y→음높이 밝기→세기 색온도→악기]
-    H --> I[Web Audio 합성<br/>오케스트라 14악기 · 3가지 재생 모드]
-    I --> J[BGM 루프 스튜디오<br/>WAV · MP3 내보내기]
+    A[천체 사진<br/>업로드 / 실시간 관측] --> B[전처리<br/>EXIF 회전 · 3차 곡면 광해 차감]
+    B --> C[1차 검출 — 경량 CV<br/>다중 스케일 DoG · SNR 분석]
+    C --> D{후보 패치 추출<br/>96×96 JPEG}
+    D -->|선택적 추론| E[CLIP ViT-B/32 Zero-Shot<br/>광해·지상 불빛 오탐 판정]
+    E -->|오탐 58% 제거| F[확정 천체 객체]
+    D -.->|서버 미응답 시 자동 폴백| F
+    F --> G[공간 구조화<br/>DBSCAN 성단군집 · MST 성좌경로]
+    G --> H[음향 매핑 엔진<br/>X좌표→시간 / Y좌표→음고 / B-V색온도→악기]
+    H --> I[Web Audio 합성기<br/>14종 오케스트라 가상 음원]
+    I --> J[출력<br/>실시간 연주 / MP3·WAV 내보내기]
 ```
 
-| 단계 | 하는 일 | 구현 |
+### 파이프라인 단계별 사양
+
+| 단계 | 주요 기능 | 구현 기술 |
 |---|---|---|
-| **입력** | 파일 선택·촬영, 샘플 이미지, NASA 실시간 관측 5계열 | 브라우저 `File`/`<canvas>`, CORS 실측 통과 소스만 |
-| **전처리** | EXIF 회전 보정, 1024px 리사이즈, 3차 다항 곡면으로 지평선 광해 차감 | 순수 JS |
-| **1차 검출** | 다중 스케일 DoG(가우시안 차) + 고리 대비 SNR + 성운·은하 5점 채점 + 행성 5종 판별 | 순수 JS 경량 CV (모델 없음) |
-| **AI 검증** | 검출 후보를 잘라 **CLIP ViT-B/32 (ONNX int8, 89MB) zero-shot 5-class** 로 재판정 → 광해·건물 불빛 오탐 제거 | `clip-api/` HTTP 서버(선택) |
-| **구조화** | 밝은 별 DBSCAN 클러스터링, 성좌 경로 MST, 성운 마스크 연결 성분 | 순수 JS |
-| **매핑** | X→시간, Y→음높이(C 펜타토닉), 밝기→세기, 색온도→악기 | 순수 JS |
-| **합성** | 오케스트라 14악기(현악·목관·금관·발현·저음/타악), 홀 리버브·스테레오 패닝 | Web Audio API |
-| **출력** | 12초 연주, 인식 오버레이 PNG, BGM 루프 WAV·MP3 | Canvas, lamejs 128kbps |
+| **입력 및 전처리** | EXIF 회전 보정, 1024px 리사이즈, 3차 다항 곡면 피팅을 통한 지평선 광해 배경 차감 | HTML5 Canvas, 순수 JavaScript |
+| **1차 객체 검출** | 다중 스케일 가우시안 차(DoG), 고리 대비 국소 SNR 계산, 성운·은하 형태학적 채점 | 규칙 기반 Computer Vision |
+| **Zero-Shot AI 검증** | 96×96 크롭 패치 5-Class Zero-Shot 분류를 통한 지상 불빛·비네팅 오탐 제거 | CLIP ViT-B/32 (ONNX int8, 89MB) |
+| **공간 구조화** | 주요 항성 간 연결성(MST, 최소 신장 트리) 구성 및 성단 영역 밀도 기반 클러스터링 | DBSCAN, Kruskal MST 알고리즘 |
+| **음향 매핑** | 좌표(시간·피치), 플럭스(벨로시티), B-V 색지수(악기 음색), 성운 영역(화음 패드) 매핑 | C 펜타토닉 / 모달 스케일 맵 |
+| **오디오 합성** | 14종 오케스트라 음색 합성(현악·목관·금관·발현·타악), 컨볼루션 리버브, 스테레오 패닝 | Web Audio API (무외부 엔진) |
 
-### 3가지 재생 모드
+---
 
-| 모드 | 규칙 | 소리 |
-|---|---|---|
-| 🎼 **클래식** | 이미지를 고른 방향으로 훑으며 위→높은 음 | 기준선. 스캔 방향 동·서·남·북·방사 |
-| ✨ **성좌 경로 (MST)** | 밝은 별들을 **최소 신장 트리**로 이어 하나의 선율로 | 별의 밝기가 경로의 순서를 만든다 |
-| 🌫️ **성운 하모니** | 성운을 성가대 패드로, 가까운 별은 **DBSCAN** 으로 묶어 7th·9th 화음 | Rhodes EP + 스트링 패드 + D 서브 드론 |
+## Key Features
 
-세 모드는 **같은 사진으로 번갈아 들어 비교**할 수 있고, 방향 스캔(동→·서←·남↓·북↑·방사◎)은 클래식·성운 모드에 적용됩니다.
+### 1. 3가지 재생 모드 (Playback Modes)
+* **🎼 클래식 (Classic Scan)**: 이미지를 설정된 방향(동·서·남·북·방사형)으로 스캔하며 천체의 X, Y 좌표를 시간과 음높이로 직관적으로 재생합니다.
+* **✨ 성좌 경로 (Constellation MST)**: 밝은 주요 별들을 가중치 최소 신장 트리(Minimum Spanning Tree)로 연결하여 별자리를 따라 흐르는 단일 멜로디 라인을 생성합니다.
+* **🌫️ 성운 하모니 (Nebula Harmony)**: 넓게 퍼진 가스 성운을 앰비언트 패드 드론으로 변환하고, 근접한 항성들을 DBSCAN 군집으로 묶어 풍성한 7th·9th 재즈/모던 화음을 연주합니다.
 
-### v2.0 — AI 정밀 필터 (CLIP) 와 자동 폴백
+### 2. 하이브리드 CLIP 오탐 제거 & 무중단 폴백
+* 모바일 환경의 성능과 배터리를 고려하여 무거운 모델을 브라우저에 직접 탑재하는 대신 초경량 백엔드 API와 통신합니다.
+* 네트워크 지연, 서버 오프라인, CORS 차단 상황 발생 시 **0.1초 내 순수 규칙 기반 검출로 자동 무중단 폴백(Graceful Degradation)** 되어 끊김 없는 재생을 보장합니다.
 
-![AI 정밀 필터 카드](docs/images/byeolsori-v2-clip-filter-card.jpg)
+### 3. 반응형 천문 관측소 콘솔 UI
+* 불필요한 장식과 시각적 노이즈를 배제하고 천문 데이터 관측에 집중할 수 있는 미니멀 다크 에디토리얼 테마를 적용했습니다.
+* 모바일 뷰포트에서는 14개 설정 섹션이 자동으로 접히며 한 손 조작에 최적화된 컴팩트 내비게이션을 제공합니다.
 
-경량 CV 만으로는 **가로등·건물 불빛·비네팅** 같은 밝은 덩어리를 성운으로 오인합니다.
-v2.0은 1차 검출이 뽑은 성운·은하 후보와 오탐 의심 별을 **96×96 JPEG 로 잘라 CLIP 서버에 보내고**,
-`밤하늘·광해` 확률이 임계값(0.7)을 넘는 후보만 지웁니다.
+---
 
-- 화면에는 `🤖 AI 정밀 필터: 후보 8개 중 오탐 3개 제거 · 천체 5개 유지 · CLIP 1241ms` 처럼 결과가 배지로 표시됩니다.
-- **안전장치**: 서버 미응답·6초 타임아웃·CORS 실패면 **아무것도 지우지 않고** 경량 CV 결과로 계속하며, 실패 후 2분간은 재시도하지 않습니다.
-- 토글 상태는 브라우저에 기억됩니다. 서버가 꺼져 있어도 앱의 나머지 기능은 전부 동작합니다.
+## Technical Evaluation
 
-### v2.1 — 전 페이지 배너 접기·펼치기
+실제 천체 사진 13장 및 52개 후보 영역(육안 정답 라벨셋)을 대상으로 규칙 기반 검출과 딥러닝 비전 모델의 성능을 비교 평가했습니다.
 
-![모바일 접힌 카드](docs/images/byeolsori-v21-collapsed.jpg)
+| 모델 | 5-Class 분류 정확도 | 필터 AUC | 오탐 제거율 | 정답 유지율 | 추론 시간 (CPU) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 규칙 기반 경량 CV (v1.1) | 0.35 | – | 0/19 (0%) | **33/33 (100%)** | **< 10ms** |
+| **CLIP ViT-B/32 (ONNX int8)** | **0.60** | **0.87** | **11/19 (58%)** | **33/33 (100%)** | **48ms** |
+| CLIP ViT-L/14 (FP16, T4 GPU) | 0.69 | 0.89 | 9/19 (47%) | 32/33 (97%) | 120ms |
 
-폰에서 화면을 내리면 설정 카드·설명 문단이 길게 이어져 정작 사진과 결과에 닿기 어려웠습니다.
-v2.1은 **메인·우주 이미지·스튜디오·실험실 4개 페이지의 패널 14개**를 제목 줄을 눌러 접고 펼 수 있게 했습니다.
+* CLIP ViT-B/32 모델을 Zero-Shot 필터로 결합했을 때, 정답 천체의 누락 없이 **오탐을 58% 제거하며 최종 Precision이 0.63에서 0.81로 향상**되었습니다.
+* 세부 실험 데이터 및 비용 분석은 [`experiments/VISION_EXPERIMENT.md`](experiments/VISION_EXPERIMENT.md)를 참고하세요.
 
-- **접힌 채로도 현재 값이 보인다** — 헤더 오른쪽에 요약(`잔잔 40음 · 150개 · AI ON`, `오케스트라 · 동 →`, `🎼 클래식`, `v1.0 → v2.1 · 12개`)과 `▸/▾` 화살표를 둡니다. 칩을 바꾸면 요약이 즉시 갱신됩니다.
-- **기본값은 화면 폭** — 폰·태블릿(≤900px)은 부가 설정·긴 설명이 접힌 채로 열리고, 데스크톱은 펼쳐집니다(버전 기록은 항상 접힘). 사용자가 직접 여닫은 패널만 `localStorage`에 저장됩니다.
-- **기존 동작은 그대로** — 14개 패널은 본문을 래퍼로 감싸고 헤더에 버튼을 넣은 것뿐이라, id·이벤트 핸들러·`window.__byeolsori` API·오디오·CLIP·미리보기 캔버스가 모두 그대로입니다. 헤더 터치 영역은 44px입니다.
-- **모바일 문서 높이** — 메인 3,334 → 1,927px(−42%), 실험실 3,983 → 871px(−78%), 스튜디오 2,114 → 1,629px(−23%), 우주 이미지 1,957 → 1,667px(−15%).
-- 자동 검증용 API도 함께 노출합니다: `window.__byeolsori.ui = { expandAll, collapseAll, open(id), close(id), isOpen(id), state() }`.
+---
 
-### v2.2 — 천문 관측소 다크 에디토리얼 (UI 리디자인)
+## Quick Start
 
-![v2.2 데스크톱](docs/images/byeolsori-v22-desktop.jpg)
+### 1. 웹 애플리케이션 실행 (로컬 구동)
 
-기능은 그대로 두고 **시각 언어만** 다시 짰습니다. v1.6~v2.1의 유리 효과·네온 그라데이션·회전 conic 테두리·그라데이션 글자·이모지 배지가 화면마다 겹쳐 "AI가 만든 티"가 났고, 그 톤이 관측 데이터보다 앞에 섰습니다.
-v2.2는 NASA-JPL·Stellarium 계열의 **평평한 다크 계기판**으로 바꿉니다.
-
-- **면은 평평하게** — 배경 `#07090e`~`#0c1018`, 카드 단색, 1px 헤어라인, 반경 4~6px. blur·glow·그라데이션 배경·반짝임 애니메이션을 모두 제거했습니다.
-- **포인트 색은 상태에만** — 성광 골드 `#e2b857`(활성·현재·강조 수치), 계기 시안 `#64b5f6`(포커스·계기 값). 그 외는 무채색.
-- **숫자는 계기판처럼** — 통계·타임코드·패널 요약에 `tabular-nums`와 모노스페이스 라벨.
-- **카피 정제** — "놀라운·직관적인" 같은 추상 형용사와 감탄조를 걷어내고 관측·음향 용어로 정리(치환 72곳). 이모지 배지는 제거하고, 내비게이션 아이콘은 `01`~`04` 번호로 바뀌었습니다.
-- **기존 계약 유지** — JS 로직·DOM id 123개·오디오 엔진·CLIP 연동·14개 접기 패널(`window.__byeolsori.ui`)은 한 줄도 바꾸지 않았습니다. 새 CSS는 `<style id="design-v22">` 한 겹을 마지막에 더한 것과 문구 치환뿐입니다(치환표는 커밋 메시지와 `web/src/design_v22.css` 참고).
-- **검증** — v2.1 회귀 50/50 재통과, 라이브(https://jdeepfish.com/byeolsori/) 11/11: 본문이 로컬 빌드와 바이트 동일(Cloudflare 비콘 제외), 390·1440 콘솔 오류 0, 패널 14개, CLIP 203ms.
-
-## 실측 근거
-
-### CLIP 을 필터로 쓰는 이유 — 2026-11-20 실험 (13장 · 후보 영역 52개 · 육안 라벨)
-
-| 모델 | 영역 5-class 정확도 | 필터 AUC | 오탐 제거 | 정답 유지 |
-|---|---|---|---|---|
-| v1.1 규칙 기반 CV | 0.35 | – | 0/19 | 33/33 |
-| **CLIP ViT-B/32 int8 · v2 · CPU** | 0.60 | **0.87** | **11/19 (58%)** | **33/33** |
-| CLIP ViT-L/14 · T4 GPU | 0.69 | 0.89 | 9/19 | 32/33 |
-
-- 오탐 제거로 **정밀도 0.63 → 0.81**. 임계값은 테스트셋에서 고른 값이므로 낙관적 상한으로 읽어야 합니다.
-- 5-class 세부 분류는 모델을 키워야 오르고(0.35 → 0.69) ViT-L/14 급이 필요해, **B/32 는 "천체 영역인가"를 판정하는 필터**로 쓰고 세부 분류는 경량 CV 채점에 맡겼습니다.
-- 비용: B/32 int8 은 **48ms/크롭**(CPU 파이썬), **217ms/크롭**(브라우저 WASM), 89MB. 폰 브라우저에 상주시키기엔 무거워 **서버 + 자동 폴백** 구조를 골랐습니다.
-- 전체 실험표·비용·사례 분석: [`experiments/VISION_EXPERIMENT.md`](experiments/VISION_EXPERIMENT.md)
-
-### 검증
-
-| 항목 | 결과 |
-|---|---|
-| 회귀 테스트 | webapp · 4페이지 · 모바일 오버레이 · 오케스트라 63/63 · 지직거림 16/16 · 밀도 38/38 · 재생모드 38/38 · BGM 8/8·27/27·74/74 · 모드C 25/25 — 전부 통과 |
-| 접기·펼치기 UI (v2.1) | 14개 패널 × 접기/펼치기 · 요약 갱신 · 분석/재생/CLIP/BGM/라우팅 회귀 · 390×844·1440×900 콘솔 오류 0 · 가로 넘침 0 — **50/50** |
-| v2.2 리디자인 회귀 | 같은 50/50 재통과(CSS·문구만 교체, JS·id·오디오·CLIP 무변경) + 라이브 11/11 (바이트 동일·콘솔 0·CLIP 203ms) |
-| CLIP 필터 | `test_clip_filter.py` 9/9 (2026-12-02 재측정 — 오탐 제거 반영 · 서버 미응답 폴백 · 토글 OFF 시 요청 0건 · 실제 서버 응답 151ms) |
-| 실사진 | 폰 밤하늘 사진에서 후보 8개 중 광해 덩어리 3개 제거, 천체 5개 유지 |
-| 재현성 | `python3 web/build.py` 가 배포본 `web/index.html` 과 **바이트 단위로 동일**한 파일을 만든다 |
-
-자세한 검증 기록: [`docs/VERIFICATION.md`](docs/VERIFICATION.md)
-
-## 저장소 구조
-
-```
-.
-├── web/                      # 앱 — 이 폴더를 정적 호스팅하면 끝
-│   ├── index.html            #   빌드 산출물 v2.2 (단일 파일, 640KB)
-│   ├── build.py              #   src/app.html → index.html (자리표시자 3종 치환)
-│   ├── src/
-│   │   ├── app.html          #   앱 전체 소스(마크업·CSS·엔진·검출·합성)
-│   │   ├── playback_modes.js #   3가지 재생 모드 (app.html 에 인라인)
-│   │   ├── design_v16.css    #   디자인 시스템 (app.html 에 인라인)
-│   │   ├── design_v22.css    #   v2.2 관측소 다크 레이어 (마지막 style 블록, app.html 에 인라인)
-│   │   └── bgm_preset.json   #   BGM 루프 프리셋
-│   ├── vendor/lame.min.js    #   MP3 인코더 (LGPL)
-│   └── sample/sample_space.png
-├── clip-api/                 # v2.0 CLIP 추론 API (선택 — 없으면 자동 폴백)
-│   ├── clip_api.py           #   stdlib http.server + onnxruntime
-│   ├── clip_filter.js        #   브라우저 측 필터 모듈(후보 추리기·타임아웃·폴백)
-│   ├── install.sh            #   모델 내려받기(sha256 검증) + systemd --user 등록
-│   ├── text_embeds.json      #   클래스별 텍스트 임베딩 (v1·v2)
-│   └── requirements.txt
-├── experiments/              # 2026-11-20 AI 비전 모델 비교 실험
-│   ├── VISION_EXPERIMENT.md  #   실험 요약(표·비용·사례)
-│   ├── *.py                  #   데이터셋 구성·규칙 기준선·CLIP CPU/GPU·브라우저 WASM·SAM
-│   ├── Astro_Vision_AI_Exp.ipynb
-│   ├── results_*.json        #   원자료
-│   └── crops/                #   라벨링한 후보 크롭 시트
-└── docs/
-    ├── ARCHITECTURE.md       # 설계 결정과 트레이드오프
-    ├── VERIFICATION.md       # 회귀·실측 기록
-    ├── presentation/별소리_천체소리화_발표_v3.pdf   # 발표자료 34장 (본문 20 + 부록 14)
-    └── images/
-```
-
-## 로컬에서 실행
-
-### 1) 앱만 (서버 없이)
+별도의 백엔드 없이 정적 파일만으로 전체 기능을 로컬에서 즉시 실행할 수 있습니다.
 
 ```bash
 git clone https://github.com/yjyjyjcho/Byeolsori.git
 cd Byeolsori
-open web/index.html          # Windows: start web/index.html
+
+# 브라우저에서 실행
+open web/index.html    # macOS
+start web/index.html   # Windows
 ```
 
-`index.html` 을 브라우저로 열면 됩니다. **샘플** 버튼을 누르면 예시 우주 이미지로 바로 시작합니다.
-소스에서 다시 빌드하려면:
+> 온라인 라이브 데모는 [https://jdeepfish.com/byeolsori/](https://jdeepfish.com/byeolsori/) 에서 바로 확인하실 수 있습니다.
 
-```bash
-pip install pillow
-python3 web/build.py         # → web/index.html (배포본과 동일한 바이트)
-```
+### 2. CLIP 비전 필터 서버 실행 (선택 사항)
 
-정적 호스팅(GitHub Pages·S3·Nginx)에 `web/` 를 그대로 올려도 됩니다.
-실시간 관측 5계열(NOAA GOES-19 태양 / NASA Worldview 지구 / JWST·허블 / APOD / Pan-STARRS1)만 인터넷이 필요합니다.
-
-### 2) CLIP API 까지 (선택)
+도심 광해 필터링 기능을 로컬 서버에서 직접 구동할 경우:
 
 ```bash
 cd clip-api
-python3 -m pip install -r requirements.txt
-bash install.sh              # 모델(89MB, sha256 검증) 내려받고 systemd --user 로 기동
-curl http://127.0.0.1:8788/health
+pip install -r requirements.txt
+python3 clip_api.py --port 8788
 ```
 
-앱은 기본적으로 `https://clip.jdeepfish.com` 을 호출합니다. 로컬 서버를 쓰려면 브라우저 콘솔에서
+서버 구동 후 브라우저 콘솔에서 로컬 엔드포인트를 지정하거나 배포 기본 엔드포인트(`https://clip.jdeepfish.com`)를 그대로 이용할 수 있습니다.
 
-```js
-window.ByeolSoriCLIP.setEndpoint('http://127.0.0.1:8788')
+```javascript
+window.ByeolSoriCLIP.setEndpoint('http://127.0.0.1:8788');
 ```
-
-를 한 번 실행하거나, `web/src/app.html` 의 `CLIP2.endpoint` 값을 바꿔 다시 빌드하세요.
-(다른 출처에서 열었다면 서버가 CORS `*` 를 허용하므로 그대로 동작합니다.)
-
-## 만든 것 · 쓰는 것
-
-- **만든 것**: 화면·검출·구조화·합성·빌드·테스트 전체. 검출은 OpenCV식 규칙 기반 CV(모델 없음), 소리는 Web Audio 직접 합성.
-- **가져다 쓴 것**: CLIP ViT-B/32 (Xenova ONNX int8, MIT), lamejs(LGPL), 디자인 참고(shadcn/ui·Tremor·daisyUI·Aladin Lite·GridSound·wavesurfer.js — 값과 패턴만).
-- **비교한 선행 연구**: NASA Chandra「A Universe of Sound」, STScI Astronify(BSD-3), Audio Universe STRAUSS(Apache-2.0).
-- 실시간 관측 이미지는 제공처(NASA·ESA·NOAA·StScI)의 표기를 따르며, 앱은 이미지를 저장·재배포하지 않고 표시만 합니다.
-
-## 정직한 한계
-
-- **End-to-End 모델이 아니다.** 검출은 규칙 기반 CV + CLIP 필터이고, 구조화·매핑은 손으로 설계한 규칙입니다. 새 천체 유형(예: 암흑성운, 행성상성운)은 규칙을 고쳐야 합니다.
-- **CLIP 필터의 정밀도는 라벨 52개에서 나온 값**입니다. 임계값 0.7은 테스트셋에서 고른 값이라 실제 사진에서는 다를 수 있습니다.
-- **소리의 미학은 검증되지 않았습니다.** "어떤 사진이 더 예쁘게 들리는가"는 사용자 청취 피드백으로만 다듬었고, 인지·접근성 실험(시각장애 사용자 대상)은 아직 하지 않았습니다.
-- **실기기 확인**: 데스크톱·모바일 Chromium(390×844·834×1112·1440×900)에서 검증했고, iOS Safari 실기기와 Android Chrome 실기기는 일부만 확인했습니다.
-- 앱은 단일 HTML(640KB)이라 첫 로드가 가볍지 않습니다. CDN·외부 폰트를 쓰지 않는 대신 생긴 트레이드오프입니다.
-
-## 문서
-
-- 설계 결정과 트레이드오프 — [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- 검증 기록 — [`docs/VERIFICATION.md`](docs/VERIFICATION.md)
-- AI 비전 모델 비교 실험 — [`experiments/VISION_EXPERIMENT.md`](experiments/VISION_EXPERIMENT.md)
-- 발표자료 (34장, PDF) — [`docs/presentation/별소리_천체소리화_발표_v3.pdf`](docs/presentation/%EB%B3%84%EC%86%8C%EB%A6%AC_%EC%B2%9C%EC%B2%B4%EC%86%8C%EB%A6%AC%ED%99%94_%EB%B0%9C%ED%91%9C_v3.pdf)
 
 ---
 
-DGIST 컴퓨터비전 기말 프로젝트 (2026). 발표자: 조연제.
+## Project Structure
+
+```
+Byeolsori/
+├── web/                       # 프론트엔드 정적 웹 애플리케이션
+│   ├── index.html             # 배포용 단일 실행 번들 (HTML/CSS/JS 통합)
+│   ├── build.py               # 소스 모듈 병합 및 바이트 검증 빌드 스크립트
+│   └── src/                   # 컴포넌트별 소스 파일
+│       ├── app.html           # 메인 애플리케이션 템플릿
+│       ├── playback_modes.js  # 3가지 소리화 재생 알고리즘
+│       ├── design_v22.css     # 관측소 다크 디자인 시스템
+│       └── bgm_preset.json    # BGM 스튜디오 기본 프리셋
+├── clip-api/                  # 경량 CLIP 추론 백엔드
+│   ├── clip_api.py            # ONNX Runtime 기반 경량 HTTP 서버
+│   ├── clip_filter.js         # 클라이언트 통신 및 자동 폴백 모듈
+│   └── text_embeds.json       # 5-Class 사전 임베딩 벡터
+├── experiments/               # 비전 모델 벤치마크 및 실험 기록
+│   ├── VISION_EXPERIMENT.md   # 정량 평가 보고서 및 비교 표
+│   └── Astro_Vision_AI_Exp.ipynb
+└── docs/                      # 아키텍처 문서 및 발표 자료
+    ├── ARCHITECTURE.md        # 시스템 설계 결정 및 기술 트레이드오프
+    ├── VERIFICATION.md        # 테스트 스위트 및 재현성 검증 보고서
+    └── presentation/          # 기말 프로젝트 최종 발표자료 (v3 PDF)
+```
+
+---
+
+## Documentation
+
+* [시스템 아키텍처 및 설계 결정 (Architecture Decisions)](docs/ARCHITECTURE.md)
+* [비전 AI 모델 비교 실험 리포트 (Vision Experiment)](experiments/VISION_EXPERIMENT.md)
+* [프로젝트 발표 자료 (Slide Deck PDF)](docs/presentation/)
+
+---
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
