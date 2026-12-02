@@ -1,4 +1,4 @@
-# 검증 기록 — 별소리 v2.1
+# 검증 기록 — 별소리 v2.2
 
 측정 시점: **2026-12-02**. 브라우저 검증은 Playwright Chromium(헤드리스, 1440×900 · 834×1112 · 390×844)에서 수행했다.
 개발 중 사용한 Playwright 회귀 스크립트는 이 저장소에 포함하지 않았다(작업 환경 경로에 묶여 있다). 아래 표는 그 실행 결과와, 이 저장소에서 **다시 돌릴 수 있는 검증**을 구분해 적었다.
@@ -7,7 +7,7 @@
 
 | 검증 | 방법 | 결과 |
 |---|---|---|
-| 빌드 재현성 | `python3 web/build.py` → `web/index.html` | 배포본과 **바이트 단위 동일**(632,499 B, sha256 `e59f028e…`) |
+| 빌드 재현성 | `python3 web/build.py` → `web/index.html` | 배포본과 **바이트 단위 동일**(655,588 B, sha256 `34718249…`) |
 | CLIP API 자기검사 | `python3 clip-api/clip_api.py --self-test` | `self-test OK` — 라우팅 6종(`/`·`/health` 503·404·OPTIONS 204·잘못된 JSON 400·잘못된 크롭 400)과 CORS 헤더 확인 |
 | 텍스트 임베딩 형식 | `text_embeds.json` v1·v2 각 5클래스 × 512차원 | 앱·서버가 같은 5클래스(`Nebula`·`Spiral Galaxy`·`Elliptical Galaxy`·`Star Cluster`·`Night Sky & Horizon`)를 쓴다 |
 | 앱 단독 동작 | `web/index.html` 을 브라우저로 열기 | 샘플 분석·재생·오버레이 저장이 서버 없이 동작(CLIP 은 자동 폴백) |
@@ -103,3 +103,17 @@ GET /health → {"ok": true, "service": "byeolsori-clip", "version": "2.0.0",
 | 외부 스크립트 | `<script src>` 0건 — 인라인만. 앱이 호출하는 외부 주소는 실시간 관측 5계열과 CLIP 엔드포인트뿐 |
 | 서버 로그 | 요청 본문·쿼리를 남기지 않음(`log_message` 비활성), 응답은 상태·크롭 수·소요시간만 |
 | 모델 무결성 | `install.sh` 가 내려받은 ONNX 의 sha256 을 고정값과 대조, 불일치 시 중단 |
+
+## 4. v2.2 — 관측소 다크 에디토리얼 리디자인 (2026-12-02)
+
+CSS 한 겹(`<style id="design-v22">`)과 마크업 문구 72곳 치환만 했다. JS 로직·DOM id 123개·오디오 엔진·CLIP 연동·14개 접기 패널의 계약은 변경하지 않았다.
+
+| 검증 | 방법 | 결과 |
+|---|---|---|
+| 리디자인 회귀 | `verify_v21` 50/50 스위트를 v2.2 빌드에 그대로 실행 | **50/50 통과** — 패널 14개·접기/펼치기·요약 갱신·inert·저장·reduce-motion·분석/재생/CLIP/BGM/라우팅·캔버스 크기·가로 넘침 0 · 콘솔 오류 0 |
+| 주요 회귀 | `test_audio_harmony` · `test_density_modes` 38/38 · `test_orchestra_scan` 63/63 · `test_mobile_overlay` 9/9 · `test_overlay_responsive` 10/10 · `test_clip_filter` 9/9 · `test_bgm_fixes` 8/8 · `test_modeC_proto` 25/25 | 전부 통과 |
+| 기존 id 보존 | v2.0 id 집합 ⊆ v2.2 id 집합 | 누락 0 |
+| 라이브 배포 | https://jdeepfish.com/byeolsori/ — HTTP 200, 본문이 로컬 빌드와 바이트 동일(Cloudflare 비콘 제외), 배지 `v2.2 · 4 pages`, 패널 14개, 390·1440 콘솔 오류 0, CLIP `/health` 203ms | **11/11 통과** |
+| 빌드 | `python3 web/build.py` | 655,588 B, sha256 `34718249…` (배포본과 동일) |
+
+디자인 기준: 배경 `#07090e`~`#0c1018`, 1px 헤어라인, 상태 전용 골드 `#e2b857`·시안 `#64b5f6`, `tabular-nums`, 모노 라벨. blur·글로우·그라데이션 배경·회전 테두리·그라데이션 글자·장식 이모지를 제거했다.
