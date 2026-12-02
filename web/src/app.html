@@ -1029,6 +1029,356 @@ footer.foot span{gap:8px;line-height:1.5}
 @media (min-width:901px) and (hover:hover) and (pointer:fine){ .clp-h>.clp-btn{min-height:34px} }
 @media (prefers-reduced-motion:reduce){ .clp-body,.clp-body.clp-closed,.clp-card>h3{transition:none} }
 </style>
+<style id="design-v22">
+/* ============================================================================
+   별소리 v2.2 — 천문 관측소 다크 에디토리얼 레이어 (design-v22)
+   빌드 시 <style id="design-v22">로 #clp-v21 뒤, </head> 앞에 삽입되는 마지막 레이어.
+   원칙
+     · 평평한 면 + 1px 헤어라인. 그라데이션·글로우·blur·conic 회전·그라데이션 글자 제거.
+     · 포인트 색은 상태 표시에만: 골드 = 활성/현재/강조 수치, 시안 = 포커스·링크·계기 값.
+     · 데이터 인코딩 색(별 점·통계·범례)은 유지하되 채도만 낮춘다.
+     · display / visibility / position / 크기 계약은 건드리지 않는다(캔버스·접기 패널 측정 보호).
+     · 외부 폰트·네트워크 없음. 시스템 폰트 스택만.
+   ========================================================================== */
+
+/* ── 1. 토큰 ─────────────────────────────────────────────────────────── */
+:root{
+  color-scheme:dark;
+  --bg:#07090e; --bg2:#0a0d14; --void:#05070b;
+  --panel:#0c1018; --panel2:#0c1018; --panel-solid:#0c1018;
+  --glass:#0c1018; --glass-hi:#10141d;
+  --well:#0a0d14;            /* 카드 안쪽 우물(표·리스트·메모) */
+  --raise:#10141d;           /* 버튼·칩 면 */
+  --raise-hi:#151a25;
+
+  --line:rgba(255,255,255,.08);
+  --line2:rgba(255,255,255,.12);
+  --line3:rgba(255,255,255,.20);
+
+  --ink:#e8ecf2; --ink2:#a8b2c0; --ink3:#6d7887;
+
+  --gold:#e2b857; --gold2:#c99d3e;          /* 성광 골드 — 상태 전용 */
+  --cyan:#64b5f6; --cyan2:#4a9ad8;          /* 계기 시안 — 포커스·링크·계기 값 */
+  /* 데이터 인코딩 보조색(채도 낮춤) */
+  --violet:#a99bd6; --rose:#d48a8a; --mint:#86bfa2; --amber:#d3a37e;
+
+  --r1:4px; --r2:4px; --r3:6px; --r4:6px; --rfull:4px; --radius:6px;
+  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+  --glow-cyan:none; --glow-gold:none;
+
+  --sans:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-sans:var(--sans);
+  --font-mono:ui-monospace,"SFMono-Regular","SF Mono","Cascadia Mono","D2Coding",Menlo,Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ── 2. 바탕·활자 ────────────────────────────────────────────────────── */
+html{scrollbar-color:rgba(255,255,255,.14) transparent}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px; line-height:1.65; letter-spacing:0;
+  font-feature-settings:normal;
+}
+body::before{content:none;background:none}
+::selection{background:rgba(100,181,246,.28);color:#fff}
+p,li{line-height:1.7}
+h1,h2,h3{letter-spacing:-.015em}
+b,strong{font-weight:650}
+code{font-family:var(--font-mono);font-size:.86em;color:var(--cyan);
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+
+/* 배경 별밭: 정적·저불투명. 캔버스는 표시 상태를 바꾸지 않고 불투명도만 낮춘다 */
+.sky{opacity:.16}
+.stars-bg{animation:none;opacity:.10}
+.stars-bg::after{content:none;animation:none;background:none}
+
+/* 숫자는 표 정렬 */
+.stat b,.trow,.clp-sum,.prog span,.studio-badge,.brow,.olist .meta,.chip.sm,
+.customlen input,.live-badge,.lp-head span,#verTxt,.verlist b,.sgl b{
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* 공통 포커스 링 — 시안 2px, 글로우 없음 */
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
+summary:focus-visible,.timeline:focus-visible,.clp-btn:focus-visible,
+.compare details>summary:focus-visible,.live-diag>summary:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:2px;box-shadow:none}
+canvas#view:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+
+/* ── 3. 머리말 ───────────────────────────────────────────────────────── */
+header.top{border-bottom:1px solid var(--line);border-image:none;padding-bottom:18px}
+.mark{background:var(--panel);border:1px solid var(--line2);border-radius:6px;box-shadow:none;isolation:auto}
+.mark::after{content:none;animation:none;background:none}
+.mark svg path:first-child{fill:var(--gold)}
+.mark svg path+path{stroke:var(--ink3)}
+h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;
+  -webkit-text-fill-color:currentColor;color:var(--ink);
+  font-weight:700;letter-spacing:-.02em;font-size:clamp(22px,2.8vw,28px)}
+h1 small{-webkit-text-fill-color:currentColor;color:var(--ink3);font-family:var(--font-mono);
+  font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:lowercase;margin-top:4px}
+.tagline{color:var(--ink2);font-size:14px;line-height:1.6}
+.tagline b{color:var(--ink);font-weight:600}
+.badge{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:var(--ink2);
+  background:transparent;border:1px solid var(--line2);border-radius:4px;box-shadow:none;padding:5px 9px}
+.badge::before{content:none}
+
+/* ── 4. 내비게이션: 계기판 탭 ─────────────────────────────────────────── */
+.topnav{
+  background:var(--bg2);border:1px solid var(--line);border-bottom-color:var(--line);
+  border-radius:6px;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.topnav a{border-radius:4px;color:var(--ink2);font-weight:600;letter-spacing:-.005em;
+  transition:background .15s,color .15s,border-color .15s}
+.topnav a .ico{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.06em;
+  color:var(--ink3);filter:none;font-variant-numeric:tabular-nums}
+.topnav a small{font-family:var(--font-mono);font-size:10.5px;font-weight:500;color:var(--ink3);letter-spacing:0}
+.topnav a:hover{background:rgba(255,255,255,.035);border-color:var(--line);color:var(--ink)}
+.topnav a:active{transform:none}
+.topnav a[aria-current="page"]{background:rgba(255,255,255,.045);border-color:var(--line2);color:var(--ink);box-shadow:none}
+.topnav a[aria-current="page"]::after{left:14px;right:14px;bottom:-1px;height:2px;border-radius:0;
+  background:var(--gold);box-shadow:none}
+.topnav a[aria-current="page"] .ico{color:var(--gold);filter:none}
+.topnav a[aria-current="page"] small{color:var(--ink2)}
+
+/* ── 5. 페이지 머리 ──────────────────────────────────────────────────── */
+.phead{background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:none;
+  padding:20px 20px 18px;margin-bottom:18px}
+.phead::before{content:none}
+.phead .kick{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--ink3);margin-bottom:10px}
+.phead .kick::before{width:16px;height:1px;background:var(--line3)}
+.phead h2{color:var(--ink);font-weight:700;letter-spacing:-.02em;font-size:clamp(20px,2.4vw,25px);margin-bottom:8px}
+.phead p{font-size:14.5px;line-height:1.7;color:var(--ink2)}
+.phead p b{color:var(--ink);font-weight:600}
+.psteps{gap:6px;margin-top:14px}
+.psteps span{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:0;color:var(--ink3);
+  background:transparent;border:1px solid var(--line);border-radius:4px;box-shadow:none;padding:4px 9px}
+.psteps span:first-child{color:var(--ink2);border-color:var(--line2);background:transparent}
+
+/* ── 6. 카드 ─────────────────────────────────────────────────────────── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:none;transition:border-color .2s}
+.card::before{content:none;background:none}
+@media (hover:hover) and (pointer:fine){ .card:hover{border-color:var(--line2);box-shadow:none} }
+.card.pad{padding:18px}
+.panel{gap:16px}
+.grid{gap:18px}
+.card h3{font-family:var(--sans);font-size:13px;font-weight:650;letter-spacing:-.005em;text-transform:none;color:var(--ink)}
+.card h3::before{content:none}
+.clp-h{font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:0}
+.clp-h::before{width:2px;height:10px;border-radius:0;background:var(--line3)}
+.clp-btn{border-radius:4px}
+.clp-btn:hover{color:var(--ink)}
+.clp-sum{font-family:var(--font-mono);font-weight:500;color:var(--ink3)}
+.clp-btn[aria-expanded="false"] .clp-sum{color:var(--ink2)}
+.clp-arr{color:var(--ink3)}
+.nextrow{margin-top:20px;gap:8px}
+.nextrow a{border-radius:4px;background:transparent;border:1px solid var(--line);color:var(--ink2);box-shadow:none;
+  font-weight:600;transition:border-color .15s,color .15s,background .15s}
+.nextrow a::after{content:"→";font-family:var(--font-mono);color:var(--ink3);margin-left:2px}
+.nextrow a:hover{color:var(--ink);border-color:var(--line3);background:rgba(255,255,255,.03);transform:none}
+.nextrow a:hover::after{color:var(--cyan)}
+
+/* ── 7. 버튼 ─────────────────────────────────────────────────────────── */
+button,.btn{border-radius:4px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);
+  font-weight:600;box-shadow:none;filter:none;transition:background .15s,border-color .15s,color .15s}
+button:hover,.btn:hover{background:var(--raise-hi);border-color:var(--line3);box-shadow:none}
+button:active{transform:none}
+button.primary{background:var(--ink);border-color:var(--ink);color:#07090e;box-shadow:none}
+button.primary:hover{background:#fff;border-color:#fff;color:#07090e}
+button.gold{background:var(--raise);border-color:var(--line3);color:var(--ink);box-shadow:none}
+button.gold:hover{background:var(--raise-hi);border-color:rgba(255,255,255,.28);color:var(--ink)}
+button.primary::after,button.gold::after{content:none;background:none}
+button:disabled,button:disabled:hover{opacity:.4;filter:none;box-shadow:none;transform:none}
+button.primary:disabled{background:var(--raise);border-color:var(--line2);color:var(--ink2)}
+.ghost{background:transparent;border:1px solid var(--line2);border-radius:4px;color:var(--ink2);font-weight:600}
+.ghost:hover{background:rgba(255,255,255,.03);border-color:var(--line3);color:var(--ink)}
+#btnLoop,#btnLoop2{font-size:13px}
+#btnLoop[aria-pressed="true"],#btnLoop2[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+
+/* ── 8. 칩·입력 ──────────────────────────────────────────────────────── */
+.chip{border-radius:4px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);
+  box-shadow:none;font-weight:600}
+.chip:hover{background:var(--raise-hi);border-color:var(--line3);color:var(--ink)}
+.chip small{color:var(--ink3);font-weight:500}
+.chip.sm{border-radius:4px;font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:0}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--ink);background:rgba(226,184,87,.07);box-shadow:none}
+.chip[aria-pressed="true"] small{color:var(--ink2)}
+.sgl{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;color:var(--ink3)}
+.sgl b{font-family:var(--font-mono);font-weight:600}
+/* 인라인 style="color:var(--mint)"를 이기기 위한 최소 !important — 현재 스캔 방향은 '현재 값'이므로 골드 */
+#scanDirVal{color:var(--gold)!important}
+.brow{font-family:var(--font-mono);font-weight:500;color:var(--ink3)}
+input[type=range]{accent-color:var(--cyan)}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:0;background:var(--line3);border:0;box-shadow:none}
+input[type=range]::-webkit-slider-thumb{width:14px;height:14px;margin-top:-6px;border-radius:50%;
+  background:var(--ink);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line3)}
+input[type=range]::-moz-range-track{height:2px;border-radius:0;background:var(--line3)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}
+.live-search input,.customlen input{border-radius:4px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);box-shadow:none}
+.customlen input{font-family:var(--font-mono);font-weight:500}
+.live-search input::placeholder{color:var(--ink3)}
+input[type=checkbox]{accent-color:var(--gold)}
+
+/* ── 9. 무대(캔버스) — 관측 프레임. 크기·display는 건드리지 않는다 ───── */
+.stage{background:var(--void);box-shadow:none}
+canvas#view{background:var(--void)}
+.brackets i{border-color:rgba(255,255,255,.28);filter:none}
+.brackets i:nth-child(n){border-radius:0}
+.drop-hint::before{content:none}
+.drop-hint h2{font-size:16px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
+.drop-hint h2 b{color:var(--ink);font-weight:700}
+.drop-hint p{color:var(--ink3);font-size:13.5px;line-height:1.65}
+.loading{background:rgba(5,7,11,.84);backdrop-filter:none;-webkit-backdrop-filter:none}
+.loading p{font-family:var(--font-mono);font-size:12px;color:var(--ink2)}
+.spin{border:2px solid var(--line2);border-top-color:var(--cyan);box-shadow:none}
+.stage.dragover{outline:1px dashed var(--cyan);outline-offset:-8px}
+.clean-toggle{background:rgba(7,9,14,.9);border:1px solid var(--line2);border-radius:4px;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;font-family:var(--font-mono);font-weight:500;color:var(--ink2)}
+.clean-toggle::before{width:6px;height:6px;background:var(--ink3);box-shadow:none}
+.clean-toggle:hover{background:rgba(12,16,24,.95);border-color:var(--line3)}
+.clean-toggle[aria-pressed="true"]{color:var(--ink);border-color:var(--gold);background:rgba(7,9,14,.92)}
+.clean-toggle[aria-pressed="true"]::before{background:var(--gold);box-shadow:none}
+
+/* ── 10. 수치·타임라인·목록 ─────────────────────────────────────────── */
+.stats{background:var(--line);border-top:1px solid var(--line)}
+.stat{background:var(--well);padding:14px 14px 12px}
+.stat b{font-family:var(--font-mono);font-weight:500;letter-spacing:-.01em;text-shadow:none;color:var(--ink)}
+.stat span{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ink3)}
+/* 데이터 인코딩 색 — 유지하되 채도를 낮춰 서로 구분 */
+.stat.c1 b{color:var(--gold);text-shadow:none}
+.stat.c2 b{color:var(--violet);text-shadow:none}
+.stat.c3 b{color:var(--cyan);text-shadow:none}
+.stat.c4 b{color:var(--amber);text-shadow:none}
+.timeline{height:8px;border-radius:2px;border:1px solid var(--line2);box-shadow:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 25px),var(--bg)}
+.timeline .fill{background:rgba(100,181,246,.42);border-radius:0;box-shadow:none}
+.timeline .fill::after{right:0;top:0;bottom:0;width:2px;height:auto;margin-top:0;border-radius:0;background:var(--cyan);box-shadow:none}
+.timeline .tick{background:var(--gold);box-shadow:none}
+.trow{font-family:var(--font-mono);color:var(--ink3);letter-spacing:0}
+#tNow{color:var(--cyan)}
+.hintline{font-size:13px;line-height:1.7;color:var(--ink3)}
+.hintline b{color:var(--ink2);font-weight:600}
+.olist button{background:var(--well);border:1px solid var(--line);border-radius:4px;box-shadow:none;transition:background .15s,border-color .15s}
+.olist button:hover{background:var(--raise);border-color:var(--line2);transform:none}
+.olist .nm{color:var(--ink);font-weight:600}
+.olist .meta{font-family:var(--font-mono);font-weight:500}
+.dot{box-shadow:none;filter:saturate(.62) brightness(.95)}
+.legend i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);border-radius:2px;filter:saturate(.6) brightness(.95)}
+.map div{background:var(--well);border:1px solid var(--line);border-radius:4px}
+.map b{font-weight:650}
+.summary{font-size:14px;color:var(--ink2);line-height:1.7}
+.empty{color:var(--ink3)}
+
+/* ── 11. 우주 이미지 ─────────────────────────────────────────────────── */
+.livebtn{border-radius:4px;background:var(--raise);border:1px solid var(--line2);box-shadow:none;transition:background .15s,border-color .15s}
+.livebtn:hover{transform:none;background:var(--raise-hi);border-color:var(--line3);box-shadow:none}
+.livebtn small{font-family:var(--font-mono);font-weight:500;color:var(--ink3)}
+.livebtn[aria-pressed="true"]{border-color:var(--gold);background:rgba(226,184,87,.06)}
+.livebtn[aria-busy="true"]{border-color:var(--cyan);background:rgba(100,181,246,.07)}
+.live-badge{font-family:var(--font-mono);font-weight:500;color:var(--ink2);background:transparent;border:1px solid var(--line2);border-radius:4px}
+.live-lead{font-size:14px;line-height:1.7}
+.live-lbl{font-family:var(--font-mono);font-weight:500;letter-spacing:.1em}
+.live-prev{border:1px solid var(--line);border-radius:6px;background:var(--void);box-shadow:none}
+.lp-head{background:var(--well);border-bottom:1px solid var(--line)}
+.lp-head b{font-family:var(--font-mono);font-weight:500;letter-spacing:.12em;color:var(--ink2)}
+.lp-head span{font-family:var(--font-mono);font-weight:500;color:var(--ink3)}
+.lp-stage{background:var(--void)}
+.lp-cap{background:var(--well);border-top:1px solid var(--line);color:var(--ink2);line-height:1.65}
+.live-status,.tune,.densnote,.cmp-guide{
+  background:var(--well);border:1px solid var(--line);border-left:2px solid var(--line3);border-radius:4px;line-height:1.7}
+.live-status{border-left-color:var(--cyan)}
+.densnote .g,.tune .warn,.live-status .warn{color:var(--gold)}
+.live-diag>summary{font-family:var(--font-mono);font-weight:500;letter-spacing:.08em}
+.live-tblwrap{border:1px solid var(--line);border-radius:4px}
+.live-tbl th,.live-tbl td{border-bottom-color:var(--line)}
+.live-tbl thead th{background:var(--well);font-family:var(--font-mono);font-weight:500}
+
+/* ── 12. 스튜디오 ────────────────────────────────────────────────────── */
+.cur{background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:none}
+#curThumb{border-radius:4px;border:1px solid var(--line2);background:var(--void);box-shadow:none}
+.cur-info b{font-weight:650}
+.cur-info span{color:var(--ink3)}
+.studio-badge{font-family:var(--font-mono);font-weight:500;color:var(--ink2);background:transparent;border:1px solid var(--line2);border-radius:4px}
+.studio-lead{font-size:14px;line-height:1.7}
+.clip{background:var(--well);border:1px solid var(--line);border-radius:4px;transition:border-color .15s}
+.clip:hover{background:var(--well);border-color:var(--line2)}
+.clip .idx{border-radius:4px;background:transparent;border:1px solid var(--line2);color:var(--ink2);font-family:var(--font-mono);font-weight:500}
+.clip .thumb{border-radius:2px;border:1px solid var(--line2);box-shadow:none}
+.clip .tagp{background:transparent;color:var(--gold);border:1px solid rgba(226,184,87,.45);border-radius:3px;font-family:var(--font-mono);font-weight:500}
+.clip .cctrl button.del{color:var(--rose)}
+.prog .bar{height:6px;border-radius:2px;background:var(--bg);border:1px solid var(--line2)}
+.prog .bar i{background:var(--cyan);box-shadow:none}
+.prog span{font-family:var(--font-mono);color:var(--ink2)}
+
+/* ── 13. 실험실 ──────────────────────────────────────────────────────── */
+.verlist{gap:8px}
+.verlist li{font-size:13.5px;line-height:1.65}
+.verlist li::before{width:4px;height:4px;border-radius:0;background:var(--line3)}
+.verlist b{font-family:var(--font-mono);font-weight:500;font-size:12px;color:var(--ink2)}
+.verlist li:last-child b{color:var(--gold)}
+.compare details>summary{letter-spacing:.01em;text-transform:none;font-weight:650;color:var(--ink)}
+.compare .lead{font-size:14px;line-height:1.7;color:var(--ink2)}
+.cmp-wrap{background:var(--well);border:1px solid var(--line);border-radius:4px}
+table.cmp th,table.cmp td{border-bottom-color:var(--line)}
+table.cmp thead th{background:var(--panel);font-family:var(--font-mono);font-weight:500;letter-spacing:.1em;color:var(--ink3)}
+table.cmp tbody tr:hover{background:rgba(255,255,255,.02)}
+table.cmp tbody th span{color:var(--ink2)}
+table.cmp tbody th small{font-family:var(--font-mono);font-weight:500}
+table.cmp tr.self{background:rgba(226,184,87,.045)}
+table.cmp tr.self th,table.cmp tr.self th span{color:var(--gold)}
+.cbtn{border-radius:4px;background:transparent;border:1px solid var(--line2);color:var(--cyan);font-weight:600}
+.cbtn:hover{background:rgba(100,181,246,.07);border-color:rgba(100,181,246,.45);color:var(--cyan)}
+.cbtn.warm{color:var(--ink);background:transparent;border-color:var(--line3)}
+.cbtn.warm:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.cbtn[aria-pressed="true"]{background:rgba(226,184,87,.07);border-color:var(--gold);color:var(--ink)}
+.cbtn .ic{font-family:var(--font-mono)}
+.cmp-foot a{color:var(--cyan);border-bottom:1px solid rgba(100,181,246,.35)}
+.cmp-foot a:hover{border-bottom-color:var(--cyan)}
+@media (max-width:760px){
+  table.cmp tbody tr{background:var(--well);border:1px solid var(--line);border-radius:4px}
+  table.cmp tbody tr.self{background:rgba(226,184,87,.045);border-color:rgba(226,184,87,.35)}
+  table.cmp tbody td::before{font-family:var(--font-mono);font-weight:500}
+}
+
+/* ── 14. 바닥·재생바·토스트 ──────────────────────────────────────────── */
+footer.foot{border-top:1px solid var(--line);color:var(--ink3);font-size:12px;margin-top:32px;padding-top:18px}
+#verTxt{font-family:var(--font-mono);color:var(--ink3)}
+.playbar{background:var(--bg);border-top:1px solid var(--line2);box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.toast{background:var(--panel);border:1px solid var(--line2);border-radius:4px;color:var(--ink);
+  box-shadow:0 4px 12px rgba(0,0,0,.45);backdrop-filter:none;-webkit-backdrop-filter:none;letter-spacing:0}
+
+/* ── 15. 반응형(크기·여백만, display 계약은 그대로) ──────────────────── */
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .mark{border-radius:6px}
+  h1{font-size:20px}
+  h1 small{font-size:10px;letter-spacing:.12em}
+  .badge{font-size:10px;padding:4px 7px}
+  .topnav{border-radius:6px}
+  .topnav a{border-radius:4px}
+  .topnav a .ico{font-size:10.5px}
+  .topnav a[aria-current="page"]::after{left:22%;right:22%}
+  .phead{padding:16px;border-radius:6px}
+  .phead .kick{font-size:10px;letter-spacing:.12em}
+  .phead h2{font-size:19px}
+  .phead p{font-size:14px;line-height:1.68}
+  .psteps span{font-size:10.5px;padding:3px 8px}
+  .card.pad{padding:16px}
+  .card h3{font-size:13px;letter-spacing:-.005em}
+  .stat{padding:11px 12px 10px}
+  .stat span{font-size:10.5px;letter-spacing:0}
+  .hintline{font-size:13px}
+  footer.foot #verTxt{font-family:var(--font-mono);color:var(--ink3)}
+}
+@media (max-width:900px){
+  .stat:nth-child(4),.stat:nth-child(5){border-top:0}
+}
+
+/* ── 16. 움직임 — 이 레이어는 애니메이션을 새로 만들지 않는다.
+   twinkle·spin·shine은 위에서 animation:none / content:none으로 제거했고,
+   prefers-reduced-motion은 기본 레이어의 *{animation:none!important;transition:none!important}가 처리한다. */
+</style>
 </head>
 <body>
 <canvas id="sky" class="sky" aria-hidden="true"></canvas>
@@ -1045,15 +1395,15 @@ footer.foot span{gap:8px;line-height:1.5}
       </div>
       <h1>별소리 <small>ByeolSori</small></h1>
     </div>
-    <p class="tagline">밤하늘 사진 한 장이면, 별과 성운이 <b>펜타토닉 선율</b>이 되어 들려옵니다.</p>
-    <span class="badge">v2.1 · 4 pages</span>
+    <p class="tagline">밤하늘 사진 속 별과 성운의 위치·밝기·색을 <b>펜타토닉 선율</b>로 옮깁니다.</p>
+    <span class="badge">v2.2 · 4 pages</span>
   </header>
 
   <nav class="topnav" aria-label="페이지 이동">
-    <a href="#/main"   data-route="main"   aria-current="page"><span class="ico" aria-hidden="true">🌌</span>메인<small>천체 소리화</small></a>
-    <a href="#/nasa"   data-route="nasa"><span class="ico" aria-hidden="true">🛰️</span>우주 이미지<small>NASA·관측</small></a>
-    <a href="#/studio" data-route="studio"><span class="ico" aria-hidden="true">🎛️</span>스튜디오<small>BGM·믹싱</small></a>
-    <a href="#/lab"    data-route="lab"><span class="ico" aria-hidden="true">🧪</span>실험실<small>규칙·비교</small></a>
+    <a href="#/main"   data-route="main"   aria-current="page"><span class="ico" aria-hidden="true">01</span>메인<small>천체 소리화</small></a>
+    <a href="#/nasa"   data-route="nasa"><span class="ico" aria-hidden="true">02</span>우주 이미지<small>NASA·관측</small></a>
+    <a href="#/studio" data-route="studio"><span class="ico" aria-hidden="true">03</span>스튜디오<small>BGM·믹싱</small></a>
+    <a href="#/lab"    data-route="lab"><span class="ico" aria-hidden="true">04</span>실험실<small>규칙·비교</small></a>
   </nav>
   <p class="sr" id="routeLive" role="status" aria-live="polite"></p>
 
@@ -1063,8 +1413,8 @@ footer.foot span{gap:8px;line-height:1.5}
   <section class="page on" id="page-main" data-page="main" aria-labelledby="mainTitle" tabindex="-1">
     <div class="phead">
       <p class="kick">01 · IMAGE → SOUND</p>
-      <h2 id="mainTitle">사진 한 장이면, 별이 노래합니다</h2>
-      <p>사진을 올리면 별·성운·은하·행성을 찾아 표시하고, 가로는 시간·세로는 음높이·밝기는 세기·색은 악기로 옮겨 <b>펜타토닉 선율</b>로 들려줍니다. 분석과 재생, 오버레이 스샷까지 이 화면에서 끝납니다.</p>
+      <h2 id="mainTitle">사진 한 장, 별의 위치가 선율이 됩니다</h2>
+      <p>사진에서 별·성운·은하·행성을 검출하고, 가로는 시간·세로는 음높이·밝기는 세기·색은 악기로 옮겨 <b>펜타토닉 선율</b>로 재생합니다. 분석·재생·오버레이 스샷을 이 화면에서 처리합니다.</p>
       <div class="psteps"><span>1 사진 선택</span><span>2 천체 인식</span><span>3 소리화·재생</span><span>4 스샷 저장</span></div>
     </div>
 
@@ -1072,16 +1422,16 @@ footer.foot span{gap:8px;line-height:1.5}
     <input id="file" type="file" accept="image/*" class="sr" aria-label="천체 사진 선택">
     <input id="cam" type="file" accept="image/*" capture="environment" class="sr" aria-label="카메라로 촬영">
     <div class="tb-group tb-src">
-      <button id="btnPick" class="primary">📷 <span class="lbl">사진 선택</span></button>
-      <button id="btnCam">🔭 <span class="lbl">촬영</span></button>
-      <button id="btnSample" class="gold">🌌 <span class="lbl">샘플</span></button>
-      <button id="shotMain" disabled title="지금 화면의 인식 경계·라벨·출처를 그대로 PNG로 저장합니다">📸 <span class="lbl">오버레이 스샷</span></button>
+      <button id="btnPick" class="primary"><span class="lbl">사진 선택</span></button>
+      <button id="btnCam"><span class="lbl">촬영</span></button>
+      <button id="btnSample" class="gold"><span class="lbl">샘플</span></button>
+      <button id="shotMain" disabled title="지금 화면의 인식 경계·라벨·출처를 그대로 PNG로 저장합니다"><span class="lbl">오버레이 스샷</span></button>
     </div>
     <div class="tb-group tb-play">
       <button id="btnPlay" class="primary" disabled>▶ <span class="lbl">전체 듣기</span></button>
       <button id="btnStop" disabled>■ <span class="lbl">정지</span></button>
-      <button id="btnLoop" aria-pressed="false" title="반복 재생">🔁</button>
-      <button id="btnBgmAdd" class="gold" disabled title="지금 사진의 별소리를 BGM 루프 클립으로 담습니다">➕ <span class="lbl">BGM 루프에 담기</span></button>
+      <button id="btnLoop" aria-pressed="false" title="반복 재생">반복</button>
+      <button id="btnBgmAdd" class="gold" disabled title="지금 사진의 별소리를 BGM 루프 클립으로 담습니다"><span class="lbl">BGM 루프에 담기</span></button>
     </div>
   </div>
 
@@ -1095,8 +1445,8 @@ footer.foot span{gap:8px;line-height:1.5}
                 title="채널별 배경 광해를 빼고 감마를 올린 사진으로 봅니다">광해 제거 보기</button>
         <div class="drop-hint" id="hint">
           <div>
-            <h2>사진을 끌어다 놓거나 <b>샘플</b>을 눌러 보세요</h2>
-            <p>별 · 성운 · 은하를 찾아 그림 위에 표시하고, 클릭한 곳의 소리를 즉시 들려줍니다.</p>
+            <h2>사진을 끌어다 놓거나 <b>샘플</b>을 누르세요</h2>
+            <p>검출한 별·성운·은하를 사진 위에 표시합니다. 한 지점을 누르면 그 자리의 소리를 재생합니다.</p>
           </div>
         </div>
         <div class="loading" id="loading"><div><div class="spin"></div><p id="loadTxt">별을 세는 중…</p></div></div>
@@ -1116,7 +1466,7 @@ footer.foot span{gap:8px;line-height:1.5}
         <div class="clp-sub" data-clp="clp-main-hint">
           <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-hint-body"><span class="clp-ttl">읽는 법 · 이 사진이 소리가 되는 방식</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
           <div class="clp-body" id="clp-main-hint-body">
-        <p class="hintline" id="hintline">사진을 올리면 왼쪽→오른쪽 순서로 소리가 흐릅니다. 별 필터의 <b>연주 밀도</b> 설정에 맞춰 밝고 고른 위치의 주요 별만 골라 연주합니다. 그림을 누르면 그 자리의 소리만 1.5초 미리 들려줍니다. <b>광해 제거 보기</b>를 켜면 배경 광해를 걷어낸 사진 위에서 같은 표시를 봅니다.</p>
+        <p class="hintline" id="hintline">소리는 왼쪽→오른쪽으로 흐르고, <b>연주 밀도</b> 설정에 맞춰 밝고 고르게 분포한 주요 별만 연주합니다. 사진을 누르면 그 지점을 1.5초 재생하며, <b>광해 제거 보기</b>는 배경 광해를 뺀 사진 위에 같은 표시를 겹칩니다.</p>
           </div>
         </div>
       </div>
@@ -1134,12 +1484,12 @@ footer.foot span{gap:8px;line-height:1.5}
         <div class="clp-body" id="clp-main-filter-body">
         <span class="sgl">연주 밀도 · 음색 최적화</span>
         <div class="chips" id="densChips" role="group" aria-label="연주 밀도와 음색 최적화">
-          <button type="button" class="chip" data-dens="auto" aria-pressed="false">✨ 자동 최적화<small>사진 보고 40~96음 · 추천</small></button>
-          <button type="button" class="chip" data-dens="calm" aria-pressed="true">🌙 잔잔한 하모니<small>40음 · 8분음표 · 초당 4음</small></button>
-          <button type="button" class="chip" data-dens="rich" aria-pressed="false">🌟 풍성한 별빛<small>72음 · 16분음표 · 초당 6음</small></button>
-          <button type="button" class="chip" data-dens="galaxy" aria-pressed="false">🌌 은하수 앙상블<small>110음 · 슬롯 4음 · 초당 9음</small></button>
+          <button type="button" class="chip" data-dens="auto" aria-pressed="false">자동 최적화<small>별 밀도로 40~96음 결정 · 권장</small></button>
+          <button type="button" class="chip" data-dens="calm" aria-pressed="true">잔잔한 하모니<small>40음 · 8분음표 · 초당 4음</small></button>
+          <button type="button" class="chip" data-dens="rich" aria-pressed="false">풍성한 별빛<small>72음 · 16분음표 · 초당 6음</small></button>
+          <button type="button" class="chip" data-dens="galaxy" aria-pressed="false">은하수 앙상블<small>110음 · 슬롯 4음 · 초당 9음</small></button>
         </div>
-        <p class="densnote" id="densNote" role="status" aria-live="polite">사진을 열면 지금 설정의 연주 음 수와 보이스 게인을 여기 보여 드립니다.</p>
+        <p class="densnote" id="densNote" role="status" aria-live="polite">사진을 열면 연주 음 수와 보이스 게인을 표시합니다.</p>
         <span class="sgl" style="margin-top:14px">수량 상한</span>
         <div class="chips" id="starCap" role="group" aria-label="표시 별 수량 상한">
           <button type="button" class="chip sm" data-cap="80">80개</button>
@@ -1161,10 +1511,10 @@ footer.foot span{gap:8px;line-height:1.5}
         <div class="chips" id="clipChips" role="group" aria-label="AI 정밀 필터">
           <button type="button" class="chip sm" id="clipToggle" aria-pressed="true"
                   title="M8 서버의 CLIP(ViT-B/32)이 검출 후보를 다시 판정해 오탐(가로등·건물 불빛·광해)을 걷어냅니다. 서버가 응답하지 않으면 기존 경량 CV로 자동 전환됩니다.">
-            🤖 AI 정밀 필터 (CLIP · M8)
+            AI 정밀 필터 (CLIP · M8)
           </button>
         </div>
-        <p class="hintline" id="clipNote" role="status" aria-live="polite" style="margin:10px 0 0">사진을 열면 M8 CLIP이 오탐(가로등·건물 불빛·광해)을 판정해 알려 드립니다.</p>
+        <p class="hintline" id="clipNote" role="status" aria-live="polite" style="margin:10px 0 0">사진을 열면 M8 CLIP의 오탐(가로등·건물 불빛·광해) 판정 결과를 표시합니다.</p>
         <p class="hintline" id="starCapNote" style="margin:10px 0 0"></p>
         </div>
       </div>
@@ -1173,8 +1523,8 @@ footer.foot span{gap:8px;line-height:1.5}
         <div class="clp-body" id="clp-main-palette-body">
         <span class="sgl">악기 팔레트</span>
         <div class="chips" id="palChips" role="group" aria-label="악기 팔레트">
-          <button type="button" class="chip" data-pal="orchestra" aria-pressed="true">🎻 오케스트라<small>NASA 스타일 14악기 · 기본</small></button>
-          <button type="button" class="chip" data-pal="synth" aria-pressed="false">🌌 천체 신스<small>v1.7 음색 그대로</small></button>
+          <button type="button" class="chip" data-pal="orchestra" aria-pressed="true">오케스트라<small>14악기 편성 · 기본</small></button>
+          <button type="button" class="chip" data-pal="synth" aria-pressed="false">천체 신스<small>v1.7 음색</small></button>
         </div>
         <span class="sgl" style="margin-top:14px">스캔 방향 <b id="scanDirVal" style="color:var(--mint);letter-spacing:0">동 →</b></span>
         <div class="chips" id="scanChips" role="group" aria-label="스캔 방향">
@@ -1184,35 +1534,35 @@ footer.foot span{gap:8px;line-height:1.5}
           <button type="button" class="chip sm" data-scan="N" aria-pressed="false">북 ↑</button>
           <button type="button" class="chip sm" data-scan="R" aria-pressed="false">◎ 방사</button>
         </div>
-        <p class="densnote" id="palNote" role="status" aria-live="polite">사진을 열면 지금 팔레트의 악기 구성과 스캔 방향을 여기 보여 드립니다.</p>
-        <p class="hintline" style="margin:8px 0 0">오케스트라는 별의 색(보정색)·밝기로 현악·목관·금관·발현·저음/타악을 고르고, 성운은 현·금관의 지속음, 은하는 저음 드론으로 깔립니다. 방향은 <b>다음 재생</b>부터 적용됩니다.</p>
+        <p class="densnote" id="palNote" role="status" aria-live="polite">사진을 열면 악기 구성과 스캔 방향을 표시합니다.</p>
+        <p class="hintline" style="margin:8px 0 0">오케스트라는 별의 색(보정색)·밝기로 현악·목관·금관·발현·저음/타악을 고르고, 성운은 현·금관 지속음, 은하는 저음 드론으로 배치합니다. 방향은 <b>다음 재생</b>부터 적용됩니다.</p>
         </div>
       </div>
       <div class="card pad clp-card" data-clp="clp-main-play">
         <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-play-body"><span class="clp-ttl">재생 방식 <span id="playModeHint">같은 사진, 세 가지 읽기</span></span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
         <div class="clp-body" id="clp-main-play-body">
         <div class="chips" id="playChips" role="group" aria-label="재생 방식">
-          <button type="button" class="chip" data-play="classic" aria-pressed="true">🎼 클래식<small>좌 → 우 · 기존</small></button>
-          <button type="button" class="chip" data-play="mst" aria-pressed="false">✨ 성좌 경로<small>MST · 성좌선</small></button>
-          <button type="button" class="chip" data-play="harmony" aria-pressed="false">🎹 성운 하모니<small>패드+화음 · 웜 EP</small></button>
+          <button type="button" class="chip" data-play="classic" aria-pressed="true">클래식<small>좌 → 우 · 기본</small></button>
+          <button type="button" class="chip" data-play="mst" aria-pressed="false">성좌 경로<small>MST · 성좌선</small></button>
+          <button type="button" class="chip" data-play="harmony" aria-pressed="false">성운 하모니<small>패드+화음 · 웜 EP</small></button>
         </div>
-        <p class="densnote" id="playNote" role="status" aria-live="polite">사진을 열면 이 방식으로 연주할 음과 무대 표시를 여기 보여 드립니다.</p>
-        <p class="hintline" style="margin:8px 0 0">클래식은 기존 그대로(스캔 방향 카드 적용), <b>성좌 경로</b>는 밝은 별 24개를 MST로 이어 하나의 선율로, <b>성운 하모니</b>는 성운 패드 위에 가까운 별 묶음을 7th/9th 화음으로 울립니다. 성좌 경로의 선율 악기는 <b>악기 팔레트</b>를 따르고, 성운 하모니의 화음은 팔레트와 무관하게 <b>웜 EP·성가대</b>로 고정입니다(같은 사진에서 음색 차이를 비교하기 쉽게). 방식은 <b>다음 재생</b>부터 적용됩니다.</p>
+        <p class="densnote" id="playNote" role="status" aria-live="polite">사진을 열면 이 방식의 연주 음과 무대 표시를 보여 줍니다.</p>
+        <p class="hintline" style="margin:8px 0 0">클래식은 스캔 방향을 따르고, <b>성좌 경로</b>는 밝은 별 24개를 MST로 이어 한 선율로, <b>성운 하모니</b>는 성운 패드 위에 가까운 별 묶음을 7th/9th 화음으로 연주합니다. 성좌 경로의 선율 악기는 <b>악기 팔레트</b>를 따르고 성운 하모니의 화음은 <b>웜 EP·성가대</b>로 고정되며, 방식은 <b>다음 재생</b>부터 적용됩니다.</p>
         </div>
       </div>
       <div class="card pad clp-card" data-clp="clp-main-read">
         <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-read-body"><span class="clp-ttl">화면 읽기</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
         <div class="clp-body" id="clp-main-read-body">
-        <div class="summary" id="summary" role="status" aria-live="polite">사진을 올리면 결과를 글로도 읽어 드립니다.</div>
+        <div class="summary" id="summary" role="status" aria-live="polite">사진을 올리면 검출 결과를 글로 요약합니다.</div>
         </div>
       </div>
     </aside>
   </div>
 
     <div class="nextrow">
-      <a href="#/nasa"><span aria-hidden="true">🛰️</span> 내 사진 대신 실시간 우주 이미지 불러오기</a>
-      <a href="#/studio"><span aria-hidden="true">🎛️</span> 이 별소리로 BGM 루프 만들기</a>
-      <a href="#/lab"><span aria-hidden="true">🧪</span> 소리로 옮기는 규칙 자세히</a>
+      <a href="#/nasa">실시간 관측 이미지 불러오기</a>
+      <a href="#/studio">이 결과로 BGM 루프 만들기</a>
+      <a href="#/lab">매핑 규칙 보기</a>
     </div>
   </section>
 
@@ -1220,30 +1570,30 @@ footer.foot span{gap:8px;line-height:1.5}
   <section class="page" id="page-nasa" data-page="nasa" aria-labelledby="nasaTitle" tabindex="-1">
     <div class="phead">
       <p class="kick">02 · LIVE SKY</p>
-      <h2 id="nasaTitle">지금 이 순간의 우주를 불러옵니다</h2>
-      <p>내 사진이 아니어도 됩니다. 실시간 태양·지구, NASA의 최신 천체 사진, 실제 천구 서베이를 골라 <b>이 화면에서 바로 확인</b>하고, 마음에 드는 이미지를 <b>메인 소리화</b>로 넘기세요.</p>
+      <h2 id="nasaTitle">실시간 관측 이미지를 불러옵니다</h2>
+      <p>실시간 태양·지구, NASA 최신 천체 사진, 천구 서베이 가운데 하나를 받아 <b>이 화면에서 확인</b>합니다. 고른 이미지는 <b>메인 소리화</b>로 넘깁니다.</p>
       <div class="psteps"><span>1 소스 선택</span><span>2 미리보기·확인</span><span>3 메인에서 소리화</span></div>
     </div>
 
 <section class="card pad live" aria-labelledby="liveTitle">
     <div class="live-head">
-      <h3 id="liveTitle">🛰️ 실시간 우주·망원경 관측 연동</h3>
+      <h3 id="liveTitle">실시간 우주·망원경 관측 연동</h3>
       <span class="live-badge" id="liveBadge">실시간 5계열 연동</span>
     </div>
     <div class="clp-sub" data-clp="clp-nasa-lead">
       <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-nasa-lead-body"><span class="clp-ttl">설명</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
       <div class="clp-body" id="clp-nasa-lead-body">
     <p class="live-lead">브라우저가 <b>관측 이미지를 직접 받아</b> 캔버스에서 픽셀을 읽고(<code>crossorigin=anonymous</code> + <code>getImageData</code> 통과를 실측한 소스만),
-      그 자리에서 <b>별·성운·행성 인식 → 오버레이 스샷 → 소리화</b>까지 이어집니다. 불러오면 <b>자동 인식·재생</b>,
-      막히거나 끊겨도 <b>내장 샘플·내 사진 업로드</b>는 그대로 동작합니다.</p>
+      <b>별·성운·행성 인식 → 오버레이 스샷 → 소리화</b>로 이어집니다. 불러오면 <b>자동 인식·재생</b>,
+      연결이 막혀도 <b>내장 샘플·내 사진 업로드</b>는 동작합니다.</p>
       </div>
     </div>
     <div class="live-grid" id="liveGrid" role="group" aria-label="실시간 관측 소스">
-      <button type="button" class="livebtn" data-live="sun">☀️ 실시간 태양<small>NOAA GOES-19 SUVI · 1분 갱신</small></button>
-      <button type="button" class="livebtn" data-live="earth">🌍 실시간 지구<small>NASA Worldview · MODIS 진광색</small></button>
-      <button type="button" class="livebtn" data-live="apod">🔭 오늘의 천체 사진<small>NASA 최신 천체 · APOD 키 연결</small></button>
-      <button type="button" class="livebtn" data-live="latest">🌌 JWST·허블 최신<small>science.nasa.gov · 날짜순</small></button>
-      <button type="button" class="livebtn" data-live="survey">🗺️ 실제 천구 서베이<small>Pan-STARRS1 · 좌표 관측</small></button>
+      <button type="button" class="livebtn" data-live="sun">실시간 태양<small>NOAA GOES-19 SUVI · 1분 갱신</small></button>
+      <button type="button" class="livebtn" data-live="earth">실시간 지구<small>NASA Worldview · MODIS 진광색</small></button>
+      <button type="button" class="livebtn" data-live="apod">오늘의 천체 사진<small>NASA 최신 천체 · APOD 키 연결</small></button>
+      <button type="button" class="livebtn" data-live="latest">JWST·허블 최신<small>science.nasa.gov · 날짜순</small></button>
+      <button type="button" class="livebtn" data-live="survey">실제 천구 서베이<small>Pan-STARRS1 · 좌표 관측</small></button>
     </div>
     <div class="clp-sub" data-clp="clp-nasa-chan">
       <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-nasa-chan-body"><span class="clp-ttl">관측 채널 · 대상 설정</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
@@ -1278,10 +1628,10 @@ footer.foot span{gap:8px;line-height:1.5}
       <label class="sr" for="liveQuery">NASA 이미지 검색어</label>
       <input id="liveQuery" type="search" autocomplete="off" enterkeyhint="search"
              placeholder="NASA 이미지 검색 · 예: 카리나 성운, 오리온, M31, 허블">
-      <button id="liveSearch" class="primary">🔎 NASA 이미지 검색</button>
+      <button id="liveSearch" class="primary">NASA 이미지 검색</button>
     </div>
     <div class="live-status" id="liveStatus" role="status" aria-live="polite">
-      위 버튼을 누르면 지금 이 순간의 태양·지구, NASA의 최신 천체 사진을 받아 <b>바로 인식·소리화</b>합니다.
+      소스를 고르면 이미지를 받아 <b>인식·소리화</b>합니다.
     </div>
     <div class="live-prev">
       <div class="lp-head"><b>관측 이미지 미리보기</b><span id="livePrevMeta">아직 불러온 이미지가 없습니다</span></div>
@@ -1295,8 +1645,8 @@ footer.foot span{gap:8px;line-height:1.5}
       <p class="lp-cap" id="livePrevCap">불러오면 인식 경계·별·성운 수와 출처를 여기에서 확인할 수 있습니다.</p>
     </div>
     <div class="live-actions">
-      <button id="liveToMain" class="gold" disabled title="이 이미지를 메인 페이지의 소리화 무대로 가져갑니다">🌌 메인에서 소리화</button>
-      <button id="liveShot" class="gold" disabled title="지금 화면의 인식 경계·라벨·출처를 그대로 PNG로 저장합니다">📸 오버레이 스샷 (PNG)</button>
+      <button id="liveToMain" class="gold" disabled title="이 이미지를 메인 페이지의 소리화 무대로 가져갑니다">메인에서 소리화</button>
+      <button id="liveShot" class="gold" disabled title="지금 화면의 인식 경계·라벨·출처를 그대로 PNG로 저장합니다">오버레이 스샷 (PNG)</button>
       <button id="livePlay" class="primary" disabled>▶ 즉시 소리화</button>
       <label class="live-auto"><input type="checkbox" id="liveAuto" checked> 불러오면 자동 재생</label>
     </div>
@@ -1329,7 +1679,7 @@ footer.foot span{gap:8px;line-height:1.5}
     <div class="phead">
       <p class="kick">03 · BGM STUDIO</p>
       <h2 id="studioTitle">별소리를 모아 BGM으로</h2>
-      <p>메인에서 만든 별소리를 <b>클립</b>으로 담아 이어 붙이거나 겹쳐 한 곡의 배경음악으로 만듭니다. 조성·템포·음량은 자동으로 맞추고, 완성된 루프는 WAV·MP3로 내려받습니다.</p>
+      <p>메인에서 만든 별소리를 <b>클립</b>으로 담아 이어 붙이거나 겹쳐 배경음악 한 곡을 만듭니다. 조성·템포·음량은 자동으로 맞추고, 루프는 WAV·MP3로 내보냅니다.</p>
       <div class="psteps"><span>1 클립 담기</span><span>2 잇기·겹치기</span><span>3 WAV·MP3 내보내기</span></div>
     </div>
 
@@ -1339,13 +1689,13 @@ footer.foot span{gap:8px;line-height:1.5}
         <b id="curName">아직 담을 별소리가 없습니다</b>
         <span id="curMeta">메인에서 사진을 열면 그 별소리를 바로 클립으로 담을 수 있습니다.</span>
       </div>
-      <button id="bgmAddCurrent" class="gold" disabled>➕ 이 별소리 담기</button>
+      <button id="bgmAddCurrent" class="gold" disabled>이 별소리 담기</button>
     </div>
 
 <section class="card pad studio" aria-labelledby="bgmTitle">
     <div class="studio-head">
       <h3 id="bgmTitle">별소리 BGM 루프 스튜디오</h3>
-      <button type="button" class="ghost" id="bgmPreset" title="내장 샘플로 만든 추천 우주 BGM 클립 3개를 담습니다">✨ 추천 프리셋 담기</button>
+      <button type="button" class="ghost" id="bgmPreset" title="내장 샘플로 만든 추천 우주 BGM 클립 3개를 담습니다">추천 프리셋 담기</button>
       <span class="studio-badge" id="bgmBadge">클립 0개</span>
     </div>
     <div class="clp-sub" data-clp="clp-studio-lead">
@@ -1353,8 +1703,8 @@ footer.foot span{gap:8px;line-height:1.5}
       <div class="clp-body" id="clp-studio-lead-body">
     <p class="studio-lead">사진마다 만든 별소리를 <b>클립</b>으로 담아 이어 붙이면 BGM이 됩니다.
       담긴 클립은 모두 <b>C 펜타토닉(공통 조성)</b>으로 정렬하고 음량을 맞춘 뒤,
-      <b>80 BPM</b> 그리드 위에서 크로스페이드로 이어 붙입니다. 고른 길이만큼 반복해도 끊기지 않게
-      끝의 잔향을 시작에 겹쳐 두었습니다.</p>
+      <b>80 BPM</b> 그리드 위에서 크로스페이드로 이어 붙입니다. 반복 이음매가 끊기지 않도록
+      끝의 잔향을 시작에 겹칩니다.</p>
       </div>
     </div>
     <div class="clips" id="bgmClips"></div>
@@ -1365,8 +1715,8 @@ footer.foot span{gap:8px;line-height:1.5}
       <div>
         <span class="sgl">연결 방식</span>
         <div class="chips" id="bgmMode" role="group" aria-label="클립 연결 방식">
-          <button type="button" class="chip" data-mode="crossfade" aria-pressed="true">부드럽게 잇기<small>순차 크로스페이드</small></button>
-          <button type="button" class="chip" data-mode="layer" aria-pressed="false">몽환적으로 겹치기<small>레이어 블렌드 · 화음으로</small></button>
+          <button type="button" class="chip" data-mode="crossfade" aria-pressed="true">이어 붙이기<small>순차 크로스페이드</small></button>
+          <button type="button" class="chip" data-mode="layer" aria-pressed="false">겹쳐 쌓기<small>레이어 블렌드 · 화음</small></button>
         </div>
       </div>
       <div>
@@ -1384,7 +1734,7 @@ footer.foot span{gap:8px;line-height:1.5}
         </div>
       </div>
     </div>
-    <div class="tune" id="bgmTune">클립을 담으면 조성·템포·음량 자동 튜닝 결과를 여기 보여 드립니다.</div>
+    <div class="tune" id="bgmTune">클립을 담으면 조성·템포·음량 자동 튜닝 결과를 표시합니다.</div>
       </div>
     </div>
     <div class="clp-sub" data-clp="clp-studio-tip">
@@ -1396,15 +1746,15 @@ footer.foot span{gap:8px;line-height:1.5}
     <div class="studio-actions">
       <button id="bgmPlay" class="primary" disabled>▶ BGM 미리듣기</button>
       <button id="bgmStop" disabled>■ 정지</button>
-      <button id="bgmMp3" class="gold" disabled>⬇ MP3 다운로드</button>
-      <button id="bgmWav" disabled>⬇ WAV</button>
+      <button id="bgmMp3" class="gold" disabled>MP3 다운로드</button>
+      <button id="bgmWav" disabled>WAV 다운로드</button>
     </div>
     <div class="prog" id="bgmProg"><div class="bar"><i id="bgmBar"></i></div><span id="bgmProgTxt">0%</span></div>
   </section>
 
     <div class="nextrow">
-      <a href="#/main"><span aria-hidden="true">🌌</span> 메인에서 새 별소리 만들기</a>
-      <a href="#/nasa"><span aria-hidden="true">🛰️</span> NASA 이미지로 클립 늘리기</a>
+      <a href="#/main">메인에서 새 별소리 만들기</a>
+      <a href="#/nasa">NASA 이미지로 클립 추가</a>
     </div>
   </section>
 
@@ -1412,7 +1762,7 @@ footer.foot span{gap:8px;line-height:1.5}
   <section class="page" id="page-lab" data-page="lab" aria-labelledby="labTitle" tabindex="-1">
     <div class="phead">
       <p class="kick">04 · HOW IT WORKS</p>
-      <h2 id="labTitle">왜 이 소리가 나는지</h2>
+      <h2 id="labTitle">이 소리가 나는 규칙</h2>
       <p>별소리가 사진을 소리로 옮기는 규칙과, NASA·오픈소스 선행연구와의 차이를 한곳에 모았습니다. 같은 사진으로 세 방식을 번갈아 들어 볼 수 있습니다.</p>
       <div class="psteps"><span>매핑 규칙</span><span>비교 듣기</span><span>선행연구</span><span>버전 기록</span></div>
     </div>
@@ -1451,8 +1801,8 @@ footer.foot span{gap:8px;line-height:1.5}
         <li><b>v1.7</b> 지직거림(오디오 크래클) 수리 — 배음을 PeriodicWave 로 합쳐 오디오 스레드 부하 절반 · 동시 발음 상한 · 소프트 클립 안전판</li>
         <li><b>v1.8</b> 오케스트라 악기군(현악·목관·금관·발현·저음/타악 14악기) · 성운 동서남북(동·서·남·북·방사) 스캔 · 악기 팔레트 비교</li>
         <li><b>v1.9</b> 재생 방식 3모드 — 클래식(좌→우) · 성좌 경로(MST·성좌선) · 성운 하모니(웜 EP + 성가대 패드 7th/9th 화음, DBSCAN 클러스터)</li>
-        <li><b>v2.0</b> 🤖 AI 정밀 필터 — M8 서버의 CLIP ViT-B/32(ONNX int8)가 성운·은하 후보를 다시 판정해 광해·건물 불빛 오탐 제거, 미응답 시 경량 CV로 자동 fallback</li>
-        <li><b>v2.1</b> 📱 전 페이지 배너 접기·펼치기 — 메인·우주 이미지·스튜디오·실험실의 설정·설명 패널 14개를 제목 줄을 눌러 접고 펼침, 접힌 채로도 현재 설정을 요약(예: <b>잔잔 40음 · 150개 · AI ON</b>)으로 표시, 모바일 기본 접힘·선택은 기기에 저장</li>
+        <li><b>v2.0</b> AI 정밀 필터 — M8 서버의 CLIP ViT-B/32(ONNX int8)가 성운·은하 후보를 다시 판정해 광해·건물 불빛 오탐 제거, 미응답 시 경량 CV로 자동 fallback</li>
+        <li><b>v2.1</b> 전 페이지 배너 접기·펼치기 — 메인·우주 이미지·스튜디오·실험실의 설정·설명 패널 14개를 제목 줄을 눌러 접고 펼침, 접힌 채로도 현재 설정을 요약(예: <b>잔잔 40음 · 150개 · AI ON</b>)으로 표시, 모바일 기본 접힘·선택은 기기에 저장</li>
       </ol>
         </div>
     </section>
@@ -1475,7 +1825,7 @@ footer.foot span{gap:8px;line-height:1.5}
               <td data-l="비전 인식"><span class="no">없음</span>천문학자가 파장별 악기를 <b>수작업 편곡</b></td>
               <td data-l="음향">파장 = 악기, 이미지 스캔 방향 = 시간 (예: 카시오페이아 A — X선 피아노 · 적외선 현/금관 · 가시광 심벌)</td>
               <td data-l="접근성">완성된 영상·음원을 <b>감상</b> (제작은 내부) — 내 사진으로 만들 수는 없음</td>
-              <td data-l="들어보기"><a class="cbtn" href="https://chandra.si.edu/sound/gcenter.html" target="_blank" rel="noopener"><span class="ic">🔗</span>은하 중심 감상</a><a class="cbtn" href="https://chandra.si.edu/sound/casa.html" target="_blank" rel="noopener"><span class="ic">🔗</span>카시오페이아 A</a><span class="cnote">NASA 공식 페이지 (새 탭)</span></td>
+              <td data-l="들어보기"><a class="cbtn" href="https://chandra.si.edu/sound/gcenter.html" target="_blank" rel="noopener"><span class="ic">↗</span>은하 중심 감상</a><a class="cbtn" href="https://chandra.si.edu/sound/casa.html" target="_blank" rel="noopener"><span class="ic">↗</span>카시오페이아 A</a><span class="cnote">NASA 공식 페이지 (새 탭)</span></td>
             </tr>
             <tr>
               <th scope="row">STScI <span>Astronify</span><small>2020~ · BSD-3 · Python</small></th>
@@ -1494,7 +1844,7 @@ footer.foot span{gap:8px;line-height:1.5}
               <td data-l="들어보기"><button class="cbtn" type="button" data-cmp="strauss" aria-pressed="false"><span class="ic">▶</span>비교 듣기</button><span class="cnote">검출된 별을 단순 톤으로</span></td>
             </tr>
             <tr class="self">
-              <th scope="row">별소리 <span>ByeolSori</span><small>v1.5 · 4 페이지 · 단일 HTML · 오프라인</small></th>
+              <th scope="row">별소리 <span>ByeolSori</span><small>v2.2 · 4 페이지 · 단일 HTML · 오프라인</small></th>
               <td data-l="입력 형태"><b>임의의 2D 천체·밤하늘 사진</b> (폰 촬영 EXIF 회전 포함), 그 자리에서 분석</td>
               <td data-l="비전 인식"><span class="yes">자동</span>다중 스케일 DoG + 강건 배경 차감 → <b>별·성운·은하 자동 분리</b></td>
               <td data-l="음향">색=악기 · Y=펜타토닉 음높이 · X=시간 · 밝기=세기, 성운은 3화음</td>
@@ -1513,16 +1863,16 @@ footer.foot span{gap:8px;line-height:1.5}
 
 
 <footer class="foot">
-    <span>🎼 C 메이저 펜타토닉 C3~A5 · Web Audio API 합성</span>
-    <span>🧮 OpenCV 파이프라인 브라우저 이식</span>
-    <span>📴 설치·서버 없이 오프라인 동작</span>
-    <span>🛰️ 실시간 관측 연동 (NOAA · NASA · Pan-STARRS1)</span>
-    <span id="verTxt">v2.1 · 단일 HTML · 4개 페이지(메인·우주 이미지·스튜디오·실험실) · 재생 방식 3모드 · AI 정밀 필터(CLIP·M8) · 전 페이지 배너 접기·펼치기</span>
+    <span>C 메이저 펜타토닉 C3~A5 · Web Audio API 합성</span>
+    <span>OpenCV 파이프라인 브라우저 이식</span>
+    <span>설치·서버 없이 오프라인 동작</span>
+    <span>실시간 관측 연동 (NOAA · NASA · Pan-STARRS1)</span>
+    <span id="verTxt">v2.2 · 단일 HTML · 4개 페이지(메인·우주 이미지·스튜디오·실험실) · 재생 방식 3모드 · AI 정밀 필터(CLIP·M8) · 전 페이지 배너 접기·펼치기</span>
   </footer>
   <div class="playbar" id="playbar">
     <button id="btnPlay2" class="primary" disabled style="flex:1">▶ 전체 듣기</button>
     <button id="btnStop2" disabled>■ 정지</button>
-    <button id="btnLoop2" aria-pressed="false" title="반복 재생">🔁</button>
+    <button id="btnLoop2" aria-pressed="false" title="반복 재생">반복</button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>

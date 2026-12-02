@@ -7,13 +7,13 @@
 
 **🔊 라이브 데모 — <https://jdeepfish.com/byeolsori/>**
 
-![별소리 v2.1 데스크톱 화면](docs/images/byeolsori-v21-desktop.jpg)
+![별소리 v2.2 데스크톱 화면](docs/images/byeolsori-v22-desktop.jpg)
 
-<img src="docs/images/byeolsori-v21-mobile.jpg" width="320" alt="별소리 v2.1 모바일 화면 (390×844)">
-<img src="docs/images/byeolsori-v21-collapsed.jpg" width="320" alt="별소리 v2.1 모바일 — 접힌 설정 카드와 현재 값 요약">
+<img src="docs/images/byeolsori-v22-mobile.jpg" width="320" alt="별소리 v2.2 모바일 화면 (390×844)">
+<img src="docs/images/byeolsori-v22-lab.jpg" width="320" alt="별소리 v2.2 실험실 — 매핑 규칙·비교">
 
 *데스크톱 1440×900 · 모바일 390×844 — 같은 단일 HTML, 같은 코드 경로.*
-*오른쪽: v2.1의 접기·펼치기 — 카드 제목 줄을 누르면 접히고, 오른쪽 요약(`잔잔 40음 · 150개 · AI ON`)만 남는다.*
+*왼쪽: v2.2의 모바일 — 4개 페이지 내비에 번호를 붙이고, 설정 카드는 요약만 남긴다.*
 
 > *A single HTML page that reads an astronomical photograph — where the objects are, how bright and how hot
 > they are, how they are arranged — and turns that structure into music in the browser.
@@ -95,6 +95,20 @@ v2.1은 **메인·우주 이미지·스튜디오·실험실 4개 페이지의 �
 - **모바일 문서 높이** — 메인 3,334 → 1,927px(−42%), 실험실 3,983 → 871px(−78%), 스튜디오 2,114 → 1,629px(−23%), 우주 이미지 1,957 → 1,667px(−15%).
 - 자동 검증용 API도 함께 노출합니다: `window.__byeolsori.ui = { expandAll, collapseAll, open(id), close(id), isOpen(id), state() }`.
 
+### v2.2 — 천문 관측소 다크 에디토리얼 (UI 리디자인)
+
+![v2.2 데스크톱](docs/images/byeolsori-v22-desktop.jpg)
+
+기능은 그대로 두고 **시각 언어만** 다시 짰습니다. v1.6~v2.1의 유리 효과·네온 그라데이션·회전 conic 테두리·그라데이션 글자·이모지 배지가 화면마다 겹쳐 "AI가 만든 티"가 났고, 그 톤이 관측 데이터보다 앞에 섰습니다.
+v2.2는 NASA-JPL·Stellarium 계열의 **평평한 다크 계기판**으로 바꿉니다.
+
+- **면은 평평하게** — 배경 `#07090e`~`#0c1018`, 카드 단색, 1px 헤어라인, 반경 4~6px. blur·glow·그라데이션 배경·반짝임 애니메이션을 모두 제거했습니다.
+- **포인트 색은 상태에만** — 성광 골드 `#e2b857`(활성·현재·강조 수치), 계기 시안 `#64b5f6`(포커스·계기 값). 그 외는 무채색.
+- **숫자는 계기판처럼** — 통계·타임코드·패널 요약에 `tabular-nums`와 모노스페이스 라벨.
+- **카피 정제** — "놀라운·직관적인" 같은 추상 형용사와 감탄조를 걷어내고 관측·음향 용어로 정리(치환 72곳). 이모지 배지는 제거하고, 내비게이션 아이콘은 `01`~`04` 번호로 바뀌었습니다.
+- **기존 계약 유지** — JS 로직·DOM id 123개·오디오 엔진·CLIP 연동·14개 접기 패널(`window.__byeolsori.ui`)은 한 줄도 바꾸지 않았습니다. 새 CSS는 `<style id="design-v22">` 한 겹을 마지막에 더한 것과 문구 치환뿐입니다(치환표는 커밋 메시지와 `web/src/design_v22.css` 참고).
+- **검증** — v2.1 회귀 50/50 재통과, 라이브(https://jdeepfish.com/byeolsori/) 11/11: 본문이 로컬 빌드와 바이트 동일(Cloudflare 비콘 제외), 390·1440 콘솔 오류 0, 패널 14개, CLIP 203ms.
+
 ## 실측 근거
 
 ### CLIP 을 필터로 쓰는 이유 — 2026-11-20 실험 (13장 · 후보 영역 52개 · 육안 라벨)
@@ -115,7 +129,8 @@ v2.1은 **메인·우주 이미지·스튜디오·실험실 4개 페이지의 �
 | 항목 | 결과 |
 |---|---|
 | 회귀 테스트 | webapp · 4페이지 · 모바일 오버레이 · 오케스트라 63/63 · 지직거림 16/16 · 밀도 38/38 · 재생모드 38/38 · BGM 8/8·27/27·74/74 · 모드C 25/25 — 전부 통과 |
-| 접기·펼치기 UI (v2.1 신규) | 14개 패널 × 접기/펼치기 · 요약 갱신 · 분석/재생/CLIP/BGM/라우팅 회귀 · 390×844·1440×900 콘솔 오류 0 · 가로 넘침 0 — **50/50** |
+| 접기·펼치기 UI (v2.1) | 14개 패널 × 접기/펼치기 · 요약 갱신 · 분석/재생/CLIP/BGM/라우팅 회귀 · 390×844·1440×900 콘솔 오류 0 · 가로 넘침 0 — **50/50** |
+| v2.2 리디자인 회귀 | 같은 50/50 재통과(CSS·문구만 교체, JS·id·오디오·CLIP 무변경) + 라이브 11/11 (바이트 동일·콘솔 0·CLIP 203ms) |
 | CLIP 필터 | `test_clip_filter.py` 9/9 (2026-12-02 재측정 — 오탐 제거 반영 · 서버 미응답 폴백 · 토글 OFF 시 요청 0건 · 실제 서버 응답 151ms) |
 | 실사진 | 폰 밤하늘 사진에서 후보 8개 중 광해 덩어리 3개 제거, 천체 5개 유지 |
 | 재현성 | `python3 web/build.py` 가 배포본 `web/index.html` 과 **바이트 단위로 동일**한 파일을 만든다 |
@@ -127,12 +142,13 @@ v2.1은 **메인·우주 이미지·스튜디오·실험실 4개 페이지의 �
 ```
 .
 ├── web/                      # 앱 — 이 폴더를 정적 호스팅하면 끝
-│   ├── index.html            #   빌드 산출물 v2.1 (단일 파일, 618KB)
+│   ├── index.html            #   빌드 산출물 v2.2 (단일 파일, 640KB)
 │   ├── build.py              #   src/app.html → index.html (자리표시자 3종 치환)
 │   ├── src/
 │   │   ├── app.html          #   앱 전체 소스(마크업·CSS·엔진·검출·합성)
 │   │   ├── playback_modes.js #   3가지 재생 모드 (app.html 에 인라인)
 │   │   ├── design_v16.css    #   디자인 시스템 (app.html 에 인라인)
+│   │   ├── design_v22.css    #   v2.2 관측소 다크 레이어 (마지막 style 블록, app.html 에 인라인)
 │   │   └── bgm_preset.json   #   BGM 루프 프리셋
 │   ├── vendor/lame.min.js    #   MP3 인코더 (LGPL)
 │   └── sample/sample_space.png
@@ -207,7 +223,7 @@ window.ByeolSoriCLIP.setEndpoint('http://127.0.0.1:8788')
 - **CLIP 필터의 정밀도는 라벨 52개에서 나온 값**입니다. 임계값 0.7은 테스트셋에서 고른 값이라 실제 사진에서는 다를 수 있습니다.
 - **소리의 미학은 검증되지 않았습니다.** "어떤 사진이 더 예쁘게 들리는가"는 사용자 청취 피드백으로만 다듬었고, 인지·접근성 실험(시각장애 사용자 대상)은 아직 하지 않았습니다.
 - **실기기 확인**: 데스크톱·모바일 Chromium(390×844·834×1112·1440×900)에서 검증했고, iOS Safari 실기기와 Android Chrome 실기기는 일부만 확인했습니다.
-- 앱은 단일 HTML(610KB)이라 첫 로드가 가볍지 않습니다. CDN·외부 폰트를 쓰지 않는 대신 생긴 트레이드오프입니다.
+- 앱은 단일 HTML(640KB)이라 첫 로드가 가볍지 않습니다. CDN·외부 폰트를 쓰지 않는 대신 생긴 트레이드오프입니다.
 
 ## 문서
 
