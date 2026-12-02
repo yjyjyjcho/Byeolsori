@@ -1,0 +1,1808 @@
+{
+ "meta": {
+  "date": "2026-11-20",
+  "images": 13,
+  "candidate_regions": 52,
+  "candidate_regions_clear": 47,
+  "classes": [
+   "Nebula",
+   "Spiral Galaxy",
+   "Elliptical Galaxy",
+   "Star Cluster",
+   "Night Sky & Horizon"
+  ],
+  "rule_baseline": "v11_snapshot.html (별소리 v1.1 규칙 기반, Chromium 실측) — 7장 원본 + 합성 3장 + 추가 공개 3장",
+  "clip_model": "Xenova/clip-vit-base-patch32 (ViT-B/32) ONNX int8, onnxruntime CPU(2 threads)",
+  "labeling": "52개 후보 영역을 육안 라벨(region_labels.json), confidence=weak 5개는 주요 지표에서 제외"
+ },
+ "rule": {
+  "per_image": {
+   "cluster_omega_centauri": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 215561,
+    "n_regions": 3,
+    "ms": 1535,
+    "gt": "Star Cluster",
+    "ok": false
+   },
+   "galaxy_m31_andromeda": {
+    "pred": "Spiral Galaxy",
+    "top_label": "Galaxy #1",
+    "top_area": 141711,
+    "n_regions": 2,
+    "ms": 1233,
+    "gt": "Spiral Galaxy",
+    "ok": true
+   },
+   "galaxy_m51_whirlpool": {
+    "pred": "Spiral Galaxy",
+    "top_label": "Galaxy #1",
+    "top_area": 139160,
+    "n_regions": 5,
+    "ms": 1048,
+    "gt": "Spiral Galaxy",
+    "ok": true
+   },
+   "nebula_horsehead_euclid": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 152579,
+    "n_regions": 6,
+    "ms": 1572,
+    "gt": "Nebula",
+    "ok": true
+   },
+   "nebula_orion_hubble": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 107196,
+    "n_regions": 5,
+    "ms": 1846,
+    "gt": "Nebula",
+    "ok": true
+   },
+   "nebula_pleiades_m45": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 100678,
+    "n_regions": 7,
+    "ms": 1137,
+    "gt": "Star Cluster",
+    "ok": false
+   },
+   "nightsky_wide": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 6416,
+    "n_regions": 2,
+    "ms": 973,
+    "gt": "Night Sky & Horizon",
+    "ok": false
+   },
+   "_synth_galaxy": {
+    "pred": "Spiral Galaxy",
+    "top_label": "Galaxy #1",
+    "top_area": 136116,
+    "n_regions": 3,
+    "ms": 992,
+    "gt": "Spiral Galaxy",
+    "ok": true
+   },
+   "_synth_nebula": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 90273,
+    "n_regions": 1,
+    "ms": 1007,
+    "gt": "Nebula",
+    "ok": true
+   },
+   "_synth_phone": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 87508,
+    "n_regions": 3,
+    "ms": 898,
+    "gt": "Nebula",
+    "ok": true
+   },
+   "cluster_m13_globular": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 102167,
+    "n_regions": 8,
+    "ms": 1492,
+    "gt": "Star Cluster",
+    "ok": false
+   },
+   "galaxy_m87_elliptical": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 233250,
+    "n_regions": 1,
+    "ms": 1339,
+    "gt": "Elliptical Galaxy",
+    "ok": false
+   },
+   "galaxy_ngc147_dwarf": {
+    "pred": "Nebula",
+    "top_label": "Nebula #1",
+    "top_area": 43123,
+    "n_regions": 6,
+    "ms": 1427,
+    "gt": "Elliptical Galaxy",
+    "ok": false
+   }
+  },
+  "image_accuracy": 0.538,
+  "region_accuracy_5class": 0.346,
+  "region_accuracy_5class_clear": 0.298,
+  "regions_flagged_as_object": "52/52",
+  "note": "v1.1은 모든 후보를 오브젝트로 내보내고 라벨도 Nebula/Galaxy 두 가지뿐 → 5-class 관점에서는 성단·타원은하·밤하늘을 구분하지 못한다",
+  "ms_mean": 1269.0
+ },
+ "clip": {
+  "load_sec": 0.86,
+  "latency_ms": {
+   "crop_224_single": 48.5,
+   "crop_224_per_view": 40.1,
+   "full_image_224": 56.6
+  },
+  "prompt_variants": {
+   "v1": {
+    "Nebula": [
+     "a photo of a glowing nebula in deep space",
+     "a telescope image of a colorful nebula cloud",
+     "an emission nebula made of gas and dust",
+     "a star forming region with pink and blue gas clouds"
+    ],
+    "Spiral Galaxy": [
+     "a photo of a spiral galaxy with curving arms",
+     "a telescope image of a spiral galaxy seen face on",
+     "an edge-on spiral galaxy with a bright core",
+     "a galaxy with a bright center and spiral arms full of stars"
+    ],
+    "Elliptical Galaxy": [
+     "a photo of a smooth elliptical galaxy",
+     "a fuzzy ellipsoid blob of stars, an elliptical galaxy",
+     "a featureless glow of an elliptical galaxy"
+    ],
+    "Star Cluster": [
+     "a photo of a dense star cluster",
+     "a globular cluster made of thousands of stars",
+     "an open star cluster with bright blue stars",
+     "a huge ball of stars, a globular star cluster"
+    ],
+    "Night Sky & Horizon": [
+     "a night sky photo with a mountain horizon and light pollution",
+     "a dark empty star field with no object in it",
+     "a night landscape photograph of the sky above the ground",
+     "a plain black image with a few stars and noise"
+    ]
+   },
+   "v2": {
+    "Nebula": [
+     "a telescope photograph of glowing gas clouds in space",
+     "a colorful cloud of interstellar gas and dust lit by nearby stars",
+     "wispy filaments of a nebula, red and blue gas",
+     "a star forming region with dense clouds of hydrogen gas"
+    ],
+    "Spiral Galaxy": [
+     "a photograph of a galaxy with spiral arms around a bright nucleus",
+     "a tilted disk galaxy with dust lanes and spiral structure",
+     "a galaxy seen face on, arms of young blue stars"
+    ],
+    "Elliptical Galaxy": [
+     "a photograph of a smooth oval galaxy with no spiral arms",
+     "a fuzzy featureless ellipsoid glow of light in space, an elliptical galaxy",
+     "a faint diffuse oval smudge, a dwarf elliptical galaxy"
+    ],
+    "Star Cluster": [
+     "a photograph of thousands of stars packed tightly together",
+     "a dense swarm of point-like stars, a globular star cluster",
+     "an open cluster of bright blue stars in a telescope image"
+    ],
+    "Night Sky & Horizon": [
+     "a night sky photograph taken with a phone, stars above a dark landscape",
+     "a night landscape with a glow of city light pollution on the horizon",
+     "an empty black sky with camera noise and scattered faint stars",
+     "a plain dark star field with nothing in it"
+    ]
+   }
+  },
+  "variants": {
+   "v1_single": {
+    "region": {
+     "accuracy": 0.577,
+     "accuracy_clear_only": 0.617,
+     "macro_f1": 0.43,
+     "per_class": {
+      "Nebula": {
+       "precision": 0.8,
+       "recall": 0.286,
+       "f1": 0.421,
+       "n_true": 14,
+       "n_pred": 5
+      },
+      "Spiral Galaxy": {
+       "precision": 0.444,
+       "recall": 0.667,
+       "f1": 0.533,
+       "n_true": 6,
+       "n_pred": 9
+      },
+      "Elliptical Galaxy": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "n_true": 3,
+       "n_pred": 1
+      },
+      "Star Cluster": {
+       "precision": 0.5,
+       "recall": 0.4,
+       "f1": 0.444,
+       "n_true": 10,
+       "n_pred": 8
+      },
+      "Night Sky & Horizon": {
+       "precision": 0.621,
+       "recall": 0.947,
+       "f1": 0.75,
+       "n_true": 19,
+       "n_pred": 29
+      }
+     },
+     "confusion": {
+      "Nebula": {
+       "Nebula": 4,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 4,
+       "Night Sky & Horizon": 5
+      },
+      "Spiral Galaxy": {
+       "Nebula": 1,
+       "Spiral Galaxy": 4,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 0,
+       "Night Sky & Horizon": 1
+      },
+      "Elliptical Galaxy": {
+       "Nebula": 0,
+       "Spiral Galaxy": 2,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 0,
+       "Night Sky & Horizon": 1
+      },
+      "Star Cluster": {
+       "Nebula": 0,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 1,
+       "Star Cluster": 4,
+       "Night Sky & Horizon": 4
+      },
+      "Night Sky & Horizon": {
+       "Nebula": 0,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 0,
+       "Night Sky & Horizon": 18
+      }
+     }
+    },
+    "filter": {
+     "auc": 0.907,
+     "best": {
+      "thr": 0.4123477339744568,
+      "precision": 0.786,
+      "recall": 1.0,
+      "f1": 0.88,
+      "tp": 33,
+      "fp": 9,
+      "fn": 0
+     },
+     "at_recall90": {
+      "thr": 0.5173840522766113,
+      "precision": 0.811,
+      "recall": 0.909,
+      "f1": 0.857,
+      "tp": 30,
+      "fp": 7,
+      "fn": 3,
+      "kept_objects": "30/33",
+      "kept_false_alarms": "7/19",
+      "false_alarm_removal": 0.632
+     },
+     "kept_objects": "33/33",
+     "kept_objects_rate": 1.0,
+     "kept_false_alarms": "9/19",
+     "false_alarm_removal": 0.526,
+     "precision_after": 0.786,
+     "recall_after": 1.0,
+     "kept_region_accuracy": 0.476
+    },
+    "kept_region_accuracy": 0.405,
+    "image_whole": {
+     "accuracy": 0.692,
+     "per_image": {
+      "cluster_omega_centauri": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0111
+      },
+      "galaxy_m31_andromeda": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0112
+      },
+      "galaxy_m51_whirlpool": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0224
+      },
+      "nebula_horsehead_euclid": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0235
+      },
+      "nebula_orion_hubble": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0216
+      },
+      "nebula_pleiades_m45": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0201
+      },
+      "nightsky_wide": {
+       "pred": "Night Sky & Horizon",
+       "gt": "Night Sky & Horizon",
+       "ok": true,
+       "margin": 0.0323
+      },
+      "_synth_galaxy": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0204
+      },
+      "_synth_nebula": {
+       "pred": "Night Sky & Horizon",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0044
+      },
+      "_synth_phone": {
+       "pred": "Spiral Galaxy",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0027
+      },
+      "cluster_m13_globular": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.026
+      },
+      "galaxy_m87_elliptical": {
+       "pred": "Spiral Galaxy",
+       "gt": "Elliptical Galaxy",
+       "ok": false,
+       "margin": 0.0004
+      },
+      "galaxy_ngc147_dwarf": {
+       "pred": "Star Cluster",
+       "gt": "Elliptical Galaxy",
+       "ok": false,
+       "margin": 0.0046
+      }
+     }
+    },
+    "hybrid_image": {
+     "accuracy_filtered": 0.615,
+     "accuracy_raw": 0.692,
+     "pred_filtered": {
+      "cluster_omega_centauri": "Star Cluster",
+      "galaxy_m31_andromeda": "Spiral Galaxy",
+      "galaxy_m51_whirlpool": "Spiral Galaxy",
+      "nebula_horsehead_euclid": "Nebula",
+      "nebula_orion_hubble": "Nebula",
+      "nebula_pleiades_m45": "Star Cluster",
+      "nightsky_wide": "Spiral Galaxy",
+      "_synth_galaxy": "Spiral Galaxy",
+      "_synth_nebula": "Elliptical Galaxy",
+      "_synth_phone": "Elliptical Galaxy",
+      "cluster_m13_globular": "Star Cluster",
+      "galaxy_m87_elliptical": "Star Cluster",
+      "galaxy_ngc147_dwarf": "Spiral Galaxy"
+     }
+    }
+   },
+   "v1_multiview": {
+    "region": {
+     "accuracy": 0.577,
+     "accuracy_clear_only": 0.617,
+     "macro_f1": 0.434,
+     "per_class": {
+      "Nebula": {
+       "precision": 1.0,
+       "recall": 0.286,
+       "f1": 0.444,
+       "n_true": 14,
+       "n_pred": 4
+      },
+      "Spiral Galaxy": {
+       "precision": 0.714,
+       "recall": 0.833,
+       "f1": 0.769,
+       "n_true": 6,
+       "n_pred": 7
+      },
+      "Elliptical Galaxy": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "n_true": 3,
+       "n_pred": 0
+      },
+      "Star Cluster": {
+       "precision": 0.4,
+       "recall": 0.2,
+       "f1": 0.267,
+       "n_true": 10,
+       "n_pred": 5
+      },
+      "Night Sky & Horizon": {
+       "precision": 0.528,
+       "recall": 1.0,
+       "f1": 0.691,
+       "n_true": 19,
+       "n_pred": 36
+      }
+     },
+     "confusion": {
+      "Nebula": {
+       "Nebula": 4,
+       "Spiral Galaxy": 0,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 2,
+       "Night Sky & Horizon": 8
+      },
+      "Spiral Galaxy": {
+       "Nebula": 0,
+       "Spiral Galaxy": 5,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 0,
+       "Night Sky & Horizon": 1
+      },
+      "Elliptical Galaxy": {
+       "Nebula": 0,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 1,
+       "Night Sky & Horizon": 1
+      },
+      "Star Cluster": {
+       "Nebula": 0,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 2,
+       "Night Sky & Horizon": 7
+      },
+      "Night Sky & Horizon": {
+       "Nebula": 0,
+       "Spiral Galaxy": 0,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 0,
+       "Night Sky & Horizon": 19
+      }
+     }
+    },
+    "filter": {
+     "auc": 0.823,
+     "best": {
+      "thr": 0.37645113468170166,
+      "precision": 0.744,
+      "recall": 0.97,
+      "f1": 0.842,
+      "tp": 32,
+      "fp": 11,
+      "fn": 1
+     },
+     "at_recall90": {
+      "thr": 0.4230431318283081,
+      "precision": 0.75,
+      "recall": 0.909,
+      "f1": 0.822,
+      "tp": 30,
+      "fp": 10,
+      "fn": 3,
+      "kept_objects": "30/33",
+      "kept_false_alarms": "10/19",
+      "false_alarm_removal": 0.474
+     },
+     "kept_objects": "32/33",
+     "kept_objects_rate": 0.97,
+     "kept_false_alarms": "11/19",
+     "false_alarm_removal": 0.421,
+     "precision_after": 0.744,
+     "recall_after": 0.97,
+     "kept_region_accuracy": 0.512
+    },
+    "kept_region_accuracy": 0.419,
+    "image_whole": {
+     "accuracy": 0.692,
+     "per_image": {
+      "cluster_omega_centauri": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0111
+      },
+      "galaxy_m31_andromeda": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0112
+      },
+      "galaxy_m51_whirlpool": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0224
+      },
+      "nebula_horsehead_euclid": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0235
+      },
+      "nebula_orion_hubble": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0216
+      },
+      "nebula_pleiades_m45": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0201
+      },
+      "nightsky_wide": {
+       "pred": "Night Sky & Horizon",
+       "gt": "Night Sky & Horizon",
+       "ok": true,
+       "margin": 0.0323
+      },
+      "_synth_galaxy": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0204
+      },
+      "_synth_nebula": {
+       "pred": "Night Sky & Horizon",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0044
+      },
+      "_synth_phone": {
+       "pred": "Spiral Galaxy",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0027
+      },
+      "cluster_m13_globular": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.026
+      },
+      "galaxy_m87_elliptical": {
+       "pred": "Spiral Galaxy",
+       "gt": "Elliptical Galaxy",
+       "ok": false,
+       "margin": 0.0004
+      },
+      "galaxy_ngc147_dwarf": {
+       "pred": "Star Cluster",
+       "gt": "Elliptical Galaxy",
+       "ok": false,
+       "margin": 0.0046
+      }
+     }
+    },
+    "hybrid_image": {
+     "accuracy_filtered": 0.692,
+     "accuracy_raw": 0.692,
+     "pred_filtered": {
+      "cluster_omega_centauri": "Star Cluster",
+      "galaxy_m31_andromeda": "Spiral Galaxy",
+      "galaxy_m51_whirlpool": "Spiral Galaxy",
+      "nebula_horsehead_euclid": "Nebula",
+      "nebula_orion_hubble": "Nebula",
+      "nebula_pleiades_m45": "Star Cluster",
+      "nightsky_wide": "Spiral Galaxy",
+      "_synth_galaxy": "Spiral Galaxy",
+      "_synth_nebula": "Elliptical Galaxy",
+      "_synth_phone": "Night Sky & Horizon",
+      "cluster_m13_globular": "Star Cluster",
+      "galaxy_m87_elliptical": "Elliptical Galaxy",
+      "galaxy_ngc147_dwarf": "Star Cluster"
+     }
+    }
+   },
+   "v2_single": {
+    "region": {
+     "accuracy": 0.596,
+     "accuracy_clear_only": 0.638,
+     "macro_f1": 0.476,
+     "per_class": {
+      "Nebula": {
+       "precision": 0.8,
+       "recall": 0.286,
+       "f1": 0.421,
+       "n_true": 14,
+       "n_pred": 5
+      },
+      "Spiral Galaxy": {
+       "precision": 0.667,
+       "recall": 0.667,
+       "f1": 0.667,
+       "n_true": 6,
+       "n_pred": 6
+      },
+      "Elliptical Galaxy": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "n_true": 3,
+       "n_pred": 0
+      },
+      "Star Cluster": {
+       "precision": 0.471,
+       "recall": 0.8,
+       "f1": 0.593,
+       "n_true": 10,
+       "n_pred": 17
+      },
+      "Night Sky & Horizon": {
+       "precision": 0.625,
+       "recall": 0.789,
+       "f1": 0.698,
+       "n_true": 19,
+       "n_pred": 24
+      }
+     },
+     "confusion": {
+      "Nebula": {
+       "Nebula": 4,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 4,
+       "Night Sky & Horizon": 5
+      },
+      "Spiral Galaxy": {
+       "Nebula": 1,
+       "Spiral Galaxy": 4,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 1,
+       "Night Sky & Horizon": 0
+      },
+      "Elliptical Galaxy": {
+       "Nebula": 0,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 0,
+       "Night Sky & Horizon": 2
+      },
+      "Star Cluster": {
+       "Nebula": 0,
+       "Spiral Galaxy": 0,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 8,
+       "Night Sky & Horizon": 2
+      },
+      "Night Sky & Horizon": {
+       "Nebula": 0,
+       "Spiral Galaxy": 0,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 4,
+       "Night Sky & Horizon": 15
+      }
+     }
+    },
+    "filter": {
+     "auc": 0.874,
+     "best": {
+      "thr": 0.4900490641593933,
+      "precision": 0.805,
+      "recall": 1.0,
+      "f1": 0.892,
+      "tp": 33,
+      "fp": 8,
+      "fn": 0
+     },
+     "at_recall90": {
+      "thr": 0.5309897661209106,
+      "precision": 0.816,
+      "recall": 0.939,
+      "f1": 0.873,
+      "tp": 31,
+      "fp": 7,
+      "fn": 2,
+      "kept_objects": "31/33",
+      "kept_false_alarms": "7/19",
+      "false_alarm_removal": 0.632
+     },
+     "kept_objects": "33/33",
+     "kept_objects_rate": 1.0,
+     "kept_false_alarms": "8/19",
+     "false_alarm_removal": 0.579,
+     "precision_after": 0.805,
+     "recall_after": 1.0,
+     "kept_region_accuracy": 0.488
+    },
+    "kept_region_accuracy": 0.463,
+    "image_whole": {
+     "accuracy": 0.769,
+     "per_image": {
+      "cluster_omega_centauri": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.011
+      },
+      "galaxy_m31_andromeda": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0106
+      },
+      "galaxy_m51_whirlpool": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0167
+      },
+      "nebula_horsehead_euclid": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0213
+      },
+      "nebula_orion_hubble": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0131
+      },
+      "nebula_pleiades_m45": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0181
+      },
+      "nightsky_wide": {
+       "pred": "Night Sky & Horizon",
+       "gt": "Night Sky & Horizon",
+       "ok": true,
+       "margin": 0.0229
+      },
+      "_synth_galaxy": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0116
+      },
+      "_synth_nebula": {
+       "pred": "Star Cluster",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0012
+      },
+      "_synth_phone": {
+       "pred": "Spiral Galaxy",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0051
+      },
+      "cluster_m13_globular": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0303
+      },
+      "galaxy_m87_elliptical": {
+       "pred": "Elliptical Galaxy",
+       "gt": "Elliptical Galaxy",
+       "ok": true,
+       "margin": 0.006
+      },
+      "galaxy_ngc147_dwarf": {
+       "pred": "Star Cluster",
+       "gt": "Elliptical Galaxy",
+       "ok": false,
+       "margin": 0.0086
+      }
+     }
+    },
+    "hybrid_image": {
+     "accuracy_filtered": 0.615,
+     "accuracy_raw": 0.692,
+     "pred_filtered": {
+      "cluster_omega_centauri": "Star Cluster",
+      "galaxy_m31_andromeda": "Spiral Galaxy",
+      "galaxy_m51_whirlpool": "Spiral Galaxy",
+      "nebula_horsehead_euclid": "Nebula",
+      "nebula_orion_hubble": "Nebula",
+      "nebula_pleiades_m45": "Star Cluster",
+      "nightsky_wide": "Star Cluster",
+      "_synth_galaxy": "Spiral Galaxy",
+      "_synth_nebula": "Elliptical Galaxy",
+      "_synth_phone": "Elliptical Galaxy",
+      "cluster_m13_globular": "Star Cluster",
+      "galaxy_m87_elliptical": "Star Cluster",
+      "galaxy_ngc147_dwarf": "Star Cluster"
+     }
+    }
+   },
+   "v2_multiview": {
+    "region": {
+     "accuracy": 0.577,
+     "accuracy_clear_only": 0.617,
+     "macro_f1": 0.563,
+     "per_class": {
+      "Nebula": {
+       "precision": 1.0,
+       "recall": 0.286,
+       "f1": 0.444,
+       "n_true": 14,
+       "n_pred": 4
+      },
+      "Spiral Galaxy": {
+       "precision": 0.833,
+       "recall": 0.833,
+       "f1": 0.833,
+       "n_true": 6,
+       "n_pred": 6
+      },
+      "Elliptical Galaxy": {
+       "precision": 1.0,
+       "recall": 0.333,
+       "f1": 0.5,
+       "n_true": 3,
+       "n_pred": 1
+      },
+      "Star Cluster": {
+       "precision": 0.4,
+       "recall": 0.4,
+       "f1": 0.4,
+       "n_true": 10,
+       "n_pred": 10
+      },
+      "Night Sky & Horizon": {
+       "precision": 0.516,
+       "recall": 0.842,
+       "f1": 0.64,
+       "n_true": 19,
+       "n_pred": 31
+      }
+     },
+     "confusion": {
+      "Nebula": {
+       "Nebula": 4,
+       "Spiral Galaxy": 1,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 2,
+       "Night Sky & Horizon": 7
+      },
+      "Spiral Galaxy": {
+       "Nebula": 0,
+       "Spiral Galaxy": 5,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 0,
+       "Night Sky & Horizon": 1
+      },
+      "Elliptical Galaxy": {
+       "Nebula": 0,
+       "Spiral Galaxy": 0,
+       "Elliptical Galaxy": 1,
+       "Star Cluster": 1,
+       "Night Sky & Horizon": 1
+      },
+      "Star Cluster": {
+       "Nebula": 0,
+       "Spiral Galaxy": 0,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 4,
+       "Night Sky & Horizon": 6
+      },
+      "Night Sky & Horizon": {
+       "Nebula": 0,
+       "Spiral Galaxy": 0,
+       "Elliptical Galaxy": 0,
+       "Star Cluster": 3,
+       "Night Sky & Horizon": 16
+      }
+     }
+    },
+    "filter": {
+     "auc": 0.778,
+     "best": {
+      "thr": 0.4062530994415283,
+      "precision": 0.738,
+      "recall": 0.939,
+      "f1": 0.827,
+      "tp": 31,
+      "fp": 11,
+      "fn": 2
+     },
+     "at_recall90": {
+      "thr": 0.4308995008468628,
+      "precision": 0.75,
+      "recall": 0.909,
+      "f1": 0.822,
+      "tp": 30,
+      "fp": 10,
+      "fn": 3,
+      "kept_objects": "30/33",
+      "kept_false_alarms": "10/19",
+      "false_alarm_removal": 0.474
+     },
+     "kept_objects": "31/33",
+     "kept_objects_rate": 0.939,
+     "kept_false_alarms": "11/19",
+     "false_alarm_removal": 0.421,
+     "precision_after": 0.738,
+     "recall_after": 0.939,
+     "kept_region_accuracy": 0.524
+    },
+    "kept_region_accuracy": 0.5,
+    "image_whole": {
+     "accuracy": 0.769,
+     "per_image": {
+      "cluster_omega_centauri": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.011
+      },
+      "galaxy_m31_andromeda": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0106
+      },
+      "galaxy_m51_whirlpool": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0167
+      },
+      "nebula_horsehead_euclid": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0213
+      },
+      "nebula_orion_hubble": {
+       "pred": "Nebula",
+       "gt": "Nebula",
+       "ok": true,
+       "margin": 0.0131
+      },
+      "nebula_pleiades_m45": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0181
+      },
+      "nightsky_wide": {
+       "pred": "Night Sky & Horizon",
+       "gt": "Night Sky & Horizon",
+       "ok": true,
+       "margin": 0.0229
+      },
+      "_synth_galaxy": {
+       "pred": "Spiral Galaxy",
+       "gt": "Spiral Galaxy",
+       "ok": true,
+       "margin": 0.0116
+      },
+      "_synth_nebula": {
+       "pred": "Star Cluster",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0012
+      },
+      "_synth_phone": {
+       "pred": "Spiral Galaxy",
+       "gt": "Nebula",
+       "ok": false,
+       "margin": 0.0051
+      },
+      "cluster_m13_globular": {
+       "pred": "Star Cluster",
+       "gt": "Star Cluster",
+       "ok": true,
+       "margin": 0.0303
+      },
+      "galaxy_m87_elliptical": {
+       "pred": "Elliptical Galaxy",
+       "gt": "Elliptical Galaxy",
+       "ok": true,
+       "margin": 0.006
+      },
+      "galaxy_ngc147_dwarf": {
+       "pred": "Star Cluster",
+       "gt": "Elliptical Galaxy",
+       "ok": false,
+       "margin": 0.0086
+      }
+     }
+    },
+    "hybrid_image": {
+     "accuracy_filtered": 0.615,
+     "accuracy_raw": 0.692,
+     "pred_filtered": {
+      "cluster_omega_centauri": "Star Cluster",
+      "galaxy_m31_andromeda": "Spiral Galaxy",
+      "galaxy_m51_whirlpool": "Spiral Galaxy",
+      "nebula_horsehead_euclid": "Nebula",
+      "nebula_orion_hubble": "Nebula",
+      "nebula_pleiades_m45": "Star Cluster",
+      "nightsky_wide": "Elliptical Galaxy",
+      "_synth_galaxy": "Spiral Galaxy",
+      "_synth_nebula": "Elliptical Galaxy",
+      "_synth_phone": "Star Cluster",
+      "cluster_m13_globular": "Star Cluster",
+      "galaxy_m87_elliptical": "Star Cluster",
+      "galaxy_ngc147_dwarf": "Star Cluster"
+     }
+    }
+   }
+  },
+  "prototype_loo": {
+   "single": {
+    "accuracy": 0.423,
+    "accuracy_clear_only": 0.426,
+    "macro_f1": 0.33,
+    "per_class": {
+     "Nebula": {
+      "precision": 0.583,
+      "recall": 0.5,
+      "f1": 0.538,
+      "n_true": 14,
+      "n_pred": 12
+     },
+     "Spiral Galaxy": {
+      "precision": 0.4,
+      "recall": 0.333,
+      "f1": 0.364,
+      "n_true": 6,
+      "n_pred": 5
+     },
+     "Elliptical Galaxy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "n_true": 3,
+      "n_pred": 4
+     },
+     "Star Cluster": {
+      "precision": 0.25,
+      "recall": 0.2,
+      "f1": 0.222,
+      "n_true": 10,
+      "n_pred": 8
+     },
+     "Night Sky & Horizon": {
+      "precision": 0.478,
+      "recall": 0.579,
+      "f1": 0.524,
+      "n_true": 19,
+      "n_pred": 23
+     }
+    },
+    "confusion": {
+     "Nebula": {
+      "Nebula": 7,
+      "Spiral Galaxy": 3,
+      "Elliptical Galaxy": 2,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 2
+     },
+     "Spiral Galaxy": {
+      "Nebula": 2,
+      "Spiral Galaxy": 2,
+      "Elliptical Galaxy": 0,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 2
+     },
+     "Elliptical Galaxy": {
+      "Nebula": 2,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 0,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 1
+     },
+     "Star Cluster": {
+      "Nebula": 0,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 2,
+      "Night Sky & Horizon": 7
+     },
+     "Night Sky & Horizon": {
+      "Nebula": 1,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 6,
+      "Night Sky & Horizon": 11
+     }
+    },
+    "object_precision": 0.724,
+    "object_recall": 0.636
+   },
+   "multiview": {
+    "accuracy": 0.404,
+    "accuracy_clear_only": 0.383,
+    "macro_f1": 0.328,
+    "per_class": {
+     "Nebula": {
+      "precision": 0.571,
+      "recall": 0.571,
+      "f1": 0.571,
+      "n_true": 14,
+      "n_pred": 14
+     },
+     "Spiral Galaxy": {
+      "precision": 0.333,
+      "recall": 0.167,
+      "f1": 0.222,
+      "n_true": 6,
+      "n_pred": 3
+     },
+     "Elliptical Galaxy": {
+      "precision": 0.167,
+      "recall": 0.333,
+      "f1": 0.222,
+      "n_true": 3,
+      "n_pred": 6
+     },
+     "Star Cluster": {
+      "precision": 0.1,
+      "recall": 0.1,
+      "f1": 0.1,
+      "n_true": 10,
+      "n_pred": 10
+     },
+     "Night Sky & Horizon": {
+      "precision": 0.526,
+      "recall": 0.526,
+      "f1": 0.526,
+      "n_true": 19,
+      "n_pred": 19
+     }
+    },
+    "confusion": {
+     "Nebula": {
+      "Nebula": 8,
+      "Spiral Galaxy": 2,
+      "Elliptical Galaxy": 2,
+      "Star Cluster": 1,
+      "Night Sky & Horizon": 1
+     },
+     "Spiral Galaxy": {
+      "Nebula": 4,
+      "Spiral Galaxy": 1,
+      "Elliptical Galaxy": 0,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 1
+     },
+     "Elliptical Galaxy": {
+      "Nebula": 1,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 1,
+      "Night Sky & Horizon": 0
+     },
+     "Star Cluster": {
+      "Nebula": 0,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 2,
+      "Star Cluster": 1,
+      "Night Sky & Horizon": 7
+     },
+     "Night Sky & Horizon": {
+      "Nebula": 1,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 7,
+      "Night Sky & Horizon": 10
+     }
+    },
+    "object_precision": 0.727,
+    "object_recall": 0.727
+   }
+  },
+  "probe_loo": {
+   "single": {
+    "accuracy": 0.442,
+    "accuracy_clear_only": 0.447,
+    "macro_f1": 0.354,
+    "per_class": {
+     "Nebula": {
+      "precision": 0.667,
+      "recall": 0.571,
+      "f1": 0.615,
+      "n_true": 14,
+      "n_pred": 12
+     },
+     "Spiral Galaxy": {
+      "precision": 0.375,
+      "recall": 0.5,
+      "f1": 0.429,
+      "n_true": 6,
+      "n_pred": 8
+     },
+     "Elliptical Galaxy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "n_true": 3,
+      "n_pred": 3
+     },
+     "Star Cluster": {
+      "precision": 0.222,
+      "recall": 0.2,
+      "f1": 0.211,
+      "n_true": 10,
+      "n_pred": 9
+     },
+     "Night Sky & Horizon": {
+      "precision": 0.5,
+      "recall": 0.526,
+      "f1": 0.513,
+      "n_true": 19,
+      "n_pred": 20
+     }
+    },
+    "confusion": {
+     "Nebula": {
+      "Nebula": 8,
+      "Spiral Galaxy": 3,
+      "Elliptical Galaxy": 2,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 1
+     },
+     "Spiral Galaxy": {
+      "Nebula": 2,
+      "Spiral Galaxy": 3,
+      "Elliptical Galaxy": 0,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 1
+     },
+     "Elliptical Galaxy": {
+      "Nebula": 1,
+      "Spiral Galaxy": 1,
+      "Elliptical Galaxy": 0,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 1
+     },
+     "Star Cluster": {
+      "Nebula": 0,
+      "Spiral Galaxy": 1,
+      "Elliptical Galaxy": 0,
+      "Star Cluster": 2,
+      "Night Sky & Horizon": 7
+     },
+     "Night Sky & Horizon": {
+      "Nebula": 1,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 7,
+      "Night Sky & Horizon": 10
+     }
+    },
+    "object_precision": 0.719,
+    "object_recall": 0.697
+   },
+   "multiview": {
+    "accuracy": 0.481,
+    "accuracy_clear_only": 0.468,
+    "macro_f1": 0.439,
+    "per_class": {
+     "Nebula": {
+      "precision": 0.75,
+      "recall": 0.643,
+      "f1": 0.692,
+      "n_true": 14,
+      "n_pred": 12
+     },
+     "Spiral Galaxy": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "n_true": 6,
+      "n_pred": 6
+     },
+     "Elliptical Galaxy": {
+      "precision": 0.25,
+      "recall": 0.333,
+      "f1": 0.286,
+      "n_true": 3,
+      "n_pred": 4
+     },
+     "Star Cluster": {
+      "precision": 0.182,
+      "recall": 0.2,
+      "f1": 0.19,
+      "n_true": 10,
+      "n_pred": 11
+     },
+     "Night Sky & Horizon": {
+      "precision": 0.526,
+      "recall": 0.526,
+      "f1": 0.526,
+      "n_true": 19,
+      "n_pred": 19
+     }
+    },
+    "confusion": {
+     "Nebula": {
+      "Nebula": 9,
+      "Spiral Galaxy": 2,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 1,
+      "Night Sky & Horizon": 1
+     },
+     "Spiral Galaxy": {
+      "Nebula": 2,
+      "Spiral Galaxy": 3,
+      "Elliptical Galaxy": 0,
+      "Star Cluster": 0,
+      "Night Sky & Horizon": 1
+     },
+     "Elliptical Galaxy": {
+      "Nebula": 0,
+      "Spiral Galaxy": 1,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 1,
+      "Night Sky & Horizon": 0
+     },
+     "Star Cluster": {
+      "Nebula": 0,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 2,
+      "Night Sky & Horizon": 7
+     },
+     "Night Sky & Horizon": {
+      "Nebula": 1,
+      "Spiral Galaxy": 0,
+      "Elliptical Galaxy": 1,
+      "Star Cluster": 7,
+      "Night Sky & Horizon": 10
+     }
+    },
+    "object_precision": 0.727,
+    "object_recall": 0.727,
+    "hybrid_image": {
+     "accuracy_filtered": 0.538,
+     "pred": {
+      "cluster_omega_centauri": "Elliptical Galaxy",
+      "galaxy_m31_andromeda": "Spiral Galaxy",
+      "galaxy_m51_whirlpool": "Spiral Galaxy",
+      "nebula_horsehead_euclid": "Nebula",
+      "nebula_orion_hubble": "Spiral Galaxy",
+      "nebula_pleiades_m45": "Nebula",
+      "nightsky_wide": "Night Sky & Horizon",
+      "_synth_galaxy": "Nebula",
+      "_synth_nebula": "Nebula",
+      "_synth_phone": "Elliptical Galaxy",
+      "cluster_m13_globular": "Star Cluster",
+      "galaxy_m87_elliptical": "Elliptical Galaxy",
+      "galaxy_ngc147_dwarf": "Star Cluster"
+     }
+    }
+   }
+  },
+  "preds": {
+   "proto": [
+    "Elliptical Galaxy",
+    "Star Cluster",
+    "Star Cluster",
+    "Spiral Galaxy",
+    "Star Cluster",
+    "Spiral Galaxy",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Spiral Galaxy",
+    "Spiral Galaxy",
+    "Nebula",
+    "Spiral Galaxy",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Elliptical Galaxy",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Elliptical Galaxy",
+    "Elliptical Galaxy",
+    "Night Sky & Horizon",
+    "Star Cluster",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Night Sky & Horizon",
+    "Star Cluster"
+   ],
+   "proto_v": [
+    "Elliptical Galaxy",
+    "Star Cluster",
+    "Star Cluster",
+    "Nebula",
+    "Star Cluster",
+    "Spiral Galaxy",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Spiral Galaxy",
+    "Spiral Galaxy",
+    "Nebula",
+    "Star Cluster",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Elliptical Galaxy",
+    "Elliptical Galaxy",
+    "Elliptical Galaxy",
+    "Night Sky & Horizon",
+    "Elliptical Galaxy",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Elliptical Galaxy",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster"
+   ],
+   "probe": [
+    "Spiral Galaxy",
+    "Star Cluster",
+    "Star Cluster",
+    "Spiral Galaxy",
+    "Star Cluster",
+    "Spiral Galaxy",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Spiral Galaxy",
+    "Spiral Galaxy",
+    "Nebula",
+    "Spiral Galaxy",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Elliptical Galaxy",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Spiral Galaxy",
+    "Night Sky & Horizon",
+    "Spiral Galaxy",
+    "Nebula",
+    "Elliptical Galaxy",
+    "Elliptical Galaxy",
+    "Night Sky & Horizon",
+    "Star Cluster",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster"
+   ],
+   "probe_v": [
+    "Elliptical Galaxy",
+    "Star Cluster",
+    "Star Cluster",
+    "Spiral Galaxy",
+    "Star Cluster",
+    "Spiral Galaxy",
+    "Spiral Galaxy",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Spiral Galaxy",
+    "Spiral Galaxy",
+    "Nebula",
+    "Star Cluster",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Nebula",
+    "Night Sky & Horizon",
+    "Spiral Galaxy",
+    "Nebula",
+    "Elliptical Galaxy",
+    "Elliptical Galaxy",
+    "Night Sky & Horizon",
+    "Star Cluster",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Night Sky & Horizon",
+    "Elliptical Galaxy",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster",
+    "Star Cluster"
+   ]
+  },
+  "ids": [
+   "cluster_omega_centauri__c01",
+   "cluster_omega_centauri__c02",
+   "cluster_omega_centauri__c03",
+   "galaxy_m31_andromeda__c01",
+   "galaxy_m31_andromeda__c02",
+   "galaxy_m51_whirlpool__c01",
+   "galaxy_m51_whirlpool__c02",
+   "galaxy_m51_whirlpool__c03",
+   "galaxy_m51_whirlpool__c04",
+   "galaxy_m51_whirlpool__c05",
+   "nebula_horsehead_euclid__c01",
+   "nebula_horsehead_euclid__c02",
+   "nebula_horsehead_euclid__c03",
+   "nebula_horsehead_euclid__c04",
+   "nebula_horsehead_euclid__c05",
+   "nebula_horsehead_euclid__c06",
+   "nebula_orion_hubble__c01",
+   "nebula_orion_hubble__c02",
+   "nebula_orion_hubble__c03",
+   "nebula_orion_hubble__c04",
+   "nebula_orion_hubble__c05",
+   "nebula_pleiades_m45__c01",
+   "nebula_pleiades_m45__c02",
+   "nebula_pleiades_m45__c03",
+   "nebula_pleiades_m45__c04",
+   "nebula_pleiades_m45__c05",
+   "nebula_pleiades_m45__c06",
+   "nebula_pleiades_m45__c07",
+   "nightsky_wide__c01",
+   "nightsky_wide__c02",
+   "_synth_galaxy__c01",
+   "_synth_galaxy__c02",
+   "_synth_galaxy__c03",
+   "_synth_nebula__c01",
+   "_synth_phone__c01",
+   "_synth_phone__c02",
+   "_synth_phone__c03",
+   "cluster_m13_globular__c01",
+   "cluster_m13_globular__c02",
+   "cluster_m13_globular__c03",
+   "cluster_m13_globular__c04",
+   "cluster_m13_globular__c05",
+   "cluster_m13_globular__c06",
+   "cluster_m13_globular__c07",
+   "cluster_m13_globular__c08",
+   "galaxy_m87_elliptical__c01",
+   "galaxy_ngc147_dwarf__c01",
+   "galaxy_ngc147_dwarf__c02",
+   "galaxy_ngc147_dwarf__c03",
+   "galaxy_ngc147_dwarf__c04",
+   "galaxy_ngc147_dwarf__c05",
+   "galaxy_ngc147_dwarf__c06"
+  ],
+  "y_true": [
+   "Star Cluster",
+   "Night Sky & Horizon",
+   "Star Cluster",
+   "Spiral Galaxy",
+   "Night Sky & Horizon",
+   "Spiral Galaxy",
+   "Spiral Galaxy",
+   "Spiral Galaxy",
+   "Spiral Galaxy",
+   "Night Sky & Horizon",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Nebula",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Spiral Galaxy",
+   "Night Sky & Horizon",
+   "Elliptical Galaxy",
+   "Nebula",
+   "Nebula",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Star Cluster",
+   "Star Cluster",
+   "Star Cluster",
+   "Star Cluster",
+   "Star Cluster",
+   "Star Cluster",
+   "Star Cluster",
+   "Star Cluster",
+   "Elliptical Galaxy",
+   "Elliptical Galaxy",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon",
+   "Night Sky & Horizon"
+  ]
+ },
+ "summary_models": {
+  "rule_v1_1": {
+   "image_accuracy": 0.538,
+   "region_accuracy": 0.346,
+   "false_alarm_removal": 0.0,
+   "latency_ms": 1269.0
+  },
+  "clip_zs_v2_multiview": {
+   "image_accuracy": 0.615,
+   "image_accuracy_whole": 0.769,
+   "region_accuracy": 0.577,
+   "region_accuracy_clear": 0.617,
+   "false_alarm_removal": 0.421,
+   "object_recall": 0.939,
+   "latency_ms": 200.4
+  },
+  "clip_zs_v2_single": {
+   "image_accuracy": 0.615,
+   "image_accuracy_whole": 0.769,
+   "region_accuracy": 0.596,
+   "region_accuracy_clear": 0.638,
+   "false_alarm_removal": 0.579,
+   "object_recall": 1.0,
+   "latency_ms": 48.5
+  },
+  "clip_zs_v1_multiview": {
+   "image_accuracy": 0.692,
+   "image_accuracy_whole": 0.692,
+   "region_accuracy": 0.577,
+   "region_accuracy_clear": 0.617,
+   "false_alarm_removal": 0.421,
+   "object_recall": 0.97,
+   "latency_ms": 200.4
+  },
+  "clip_zs_v1_single": {
+   "image_accuracy": 0.615,
+   "image_accuracy_whole": 0.692,
+   "region_accuracy": 0.577,
+   "region_accuracy_clear": 0.617,
+   "false_alarm_removal": 0.526,
+   "object_recall": 1.0,
+   "latency_ms": 48.5
+  },
+  "clip_probe_multiview": {
+   "image_accuracy": 0.538,
+   "region_accuracy": 0.481,
+   "region_accuracy_clear": 0.468,
+   "false_alarm_removal": 0.253,
+   "object_recall": 0.727,
+   "latency_ms": 200.6
+  },
+  "clip_proto_multiview": {
+   "image_accuracy": null,
+   "region_accuracy": 0.404,
+   "region_accuracy_clear": 0.383,
+   "object_recall": 0.727,
+   "latency_ms": 200.5
+  }
+ }
+}

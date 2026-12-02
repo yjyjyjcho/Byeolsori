@@ -1,0 +1,164 @@
+{
+ "model": "Xenova/slimsam-77-uniform (SAM 77% pruned) ONNX int8",
+ "sizes_mb": {
+  "vision_encoder": 8.9,
+  "mask_decoder": 4.9,
+  "total": 13.8
+ },
+ "items": [
+  {
+   "image": "_synth_nebula",
+   "ref_box": [
+    163,
+    115,
+    696,
+    489
+   ],
+   "note": "정답 성운 bbox",
+   "encoder_ms": 7355.0,
+   "decoder_ms": 57.0,
+   "sam_iou_score": 0.978,
+   "mask_vs_ref_iou": 0.467,
+   "mask_precision": 0.467,
+   "mask_recall": 1.0,
+   "mask_area_over_bbox": 2.14,
+   "oracle_best_iou": 0.467,
+   "oracle_best_area_over_bbox": 2.14
+  },
+  {
+   "image": "_synth_galaxy",
+   "ref_box": [
+    40,
+    -86,
+    860,
+    892
+   ],
+   "note": "정답 은하 bbox",
+   "encoder_ms": 5535.0,
+   "decoder_ms": 82.0,
+   "sam_iou_score": 0.795,
+   "mask_vs_ref_iou": 0.0,
+   "mask_precision": 0.0,
+   "mask_recall": 0.0,
+   "mask_area_over_bbox": 0.0,
+   "oracle_best_iou": 0.0,
+   "oracle_best_area_over_bbox": 0.58
+  },
+  {
+   "image": "_synth_galaxy",
+   "ref_box": [
+    757,
+    157,
+    124,
+    60
+   ],
+   "note": "정답 타원은하 bbox",
+   "encoder_ms": 5535.0,
+   "decoder_ms": 77.0,
+   "sam_iou_score": 0.793,
+   "mask_vs_ref_iou": 0.034,
+   "mask_precision": 1.0,
+   "mask_recall": 0.034,
+   "mask_area_over_bbox": 0.03,
+   "oracle_best_iou": 0.265,
+   "oracle_best_area_over_bbox": 0.26
+  },
+  {
+   "image": "cluster_omega_centauri",
+   "ref_box": [
+    218,
+    152,
+    591,
+    570
+   ],
+   "note": "v1.1 Nebula #1 bbox",
+   "encoder_ms": 5475.0,
+   "decoder_ms": 45.0,
+   "sam_iou_score": 1.006,
+   "mask_vs_ref_iou": 0.252,
+   "mask_precision": 0.252,
+   "mask_recall": 1.0,
+   "mask_area_over_bbox": 3.98,
+   "oracle_best_iou": 0.294,
+   "oracle_best_area_over_bbox": 3.29
+  },
+  {
+   "image": "galaxy_m51_whirlpool",
+   "ref_box": [
+    145,
+    48,
+    524,
+    514
+   ],
+   "note": "v1.1 Galaxy #1 bbox",
+   "encoder_ms": 7892.0,
+   "decoder_ms": 102.0,
+   "sam_iou_score": 0.961,
+   "mask_vs_ref_iou": 0.273,
+   "mask_precision": 0.273,
+   "mask_recall": 1.0,
+   "mask_area_over_bbox": 3.66,
+   "oracle_best_iou": 0.567,
+   "oracle_best_area_over_bbox": 1.51
+  },
+  {
+   "image": "galaxy_m87_elliptical",
+   "ref_box": [
+    282,
+    176,
+    536,
+    551
+   ],
+   "note": "v1.1 Nebula #1 bbox",
+   "encoder_ms": 6301.0,
+   "decoder_ms": 91.0,
+   "sam_iou_score": 1.0,
+   "mask_vs_ref_iou": 0.081,
+   "mask_precision": 0.081,
+   "mask_recall": 1.0,
+   "mask_area_over_bbox": 12.32,
+   "oracle_best_iou": 0.249,
+   "oracle_best_area_over_bbox": 1.88
+  },
+  {
+   "image": "nightsky_wide",
+   "ref_box": [
+    726,
+    0,
+    99,
+    126
+   ],
+   "note": "v1.1 Nebula #1 bbox",
+   "encoder_ms": 4926.0,
+   "decoder_ms": 72.0,
+   "sam_iou_score": 0.995,
+   "mask_vs_ref_iou": 0.014,
+   "mask_precision": 0.014,
+   "mask_recall": 0.963,
+   "mask_area_over_bbox": 69.73,
+   "oracle_best_iou": 0.033,
+   "oracle_best_area_over_bbox": 28.18
+  },
+  {
+   "image": "nebula_orion_hubble",
+   "ref_box": [
+    131,
+    209,
+    548,
+    539
+   ],
+   "note": "v1.1 Nebula #1 bbox",
+   "encoder_ms": 5046.0,
+   "decoder_ms": 90.0,
+   "sam_iou_score": 0.869,
+   "mask_vs_ref_iou": 0.005,
+   "mask_precision": 1.0,
+   "mask_recall": 0.005,
+   "mask_area_over_bbox": 0.01,
+   "oracle_best_iou": 0.215,
+   "oracle_best_area_over_bbox": 4.65
+  }
+ ],
+ "mean_encoder_ms": 6008.0,
+ "mean_decoder_ms": 77.0
+}

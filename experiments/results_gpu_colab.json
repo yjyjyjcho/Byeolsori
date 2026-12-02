@@ -1,0 +1,19 @@
+{
+  "_about": "Colab(T4)에서 Astro_Vision_AI_Exp.ipynb 실행 결과 — 노트북이 출력한 표를 그대로 옮겨 적었다. 로컬 ONNX 파이프라인과 같은 이미지·같은 정답·같은 프롬프트지만, 이미지 재다운로드와 open_clip 전처리 차이로 로컬 수치와 1~3개 영역 정도 다르다.",
+  "source": {
+    "notebook_url": "https://colab.research.google.com/drive/1UeaqqhvNMgXUHwp4hPozQGEXIWwYQbEV",
+    "runtime": "Colab Pro+ / Tesla T4 / torch 2.14.1+cu130 / open_clip_torch 2.26.1",
+    "run_at": "2026-11-20 12:47~12:58 (KST)",
+    "note": "SigLIP(ViT-B-16-SigLIP)은 가중치 다운로드가 지연되어 실행을 중단했다 — 노트북에는 그대로 들어 있어 이어서 실행할 수 있다."
+  },
+  "rows": [
+    {"model": "B32 (ViT-B-32/openai)", "prompt": "v1", "region_acc": 0.519, "region_acc_clear": 0.553, "macro_f1": 0.510, "auc": 0.735, "precision_at_best": 0.714, "recall_at_best": 0.909, "obj_kept": "30/33", "fp_kept": "12/19", "image_acc_hybrid": 0.692, "image_acc_whole": 0.615, "ms_per_crop": 6.2, "params_m": 151.3, "size_fp32_mb": 605},
+    {"model": "B32 (ViT-B-32/openai)", "prompt": "v2", "region_acc": 0.538, "region_acc_clear": 0.596, "macro_f1": 0.519, "auc": 0.707, "precision_at_best": 0.698, "recall_at_best": 0.909, "obj_kept": "30/33", "fp_kept": "13/19", "image_acc_hybrid": 0.692, "image_acc_whole": 0.615, "ms_per_crop": 6.2, "params_m": 151.3, "size_fp32_mb": 605},
+    {"model": "L14 (ViT-L-14/openai)", "prompt": "v1", "region_acc": 0.692, "region_acc_clear": 0.723, "macro_f1": 0.707, "auc": 0.888, "precision_at_best": 0.780, "recall_at_best": 0.970, "obj_kept": "32/33", "fp_kept": "9/19", "image_acc_hybrid": 0.692, "image_acc_whole": 0.846, "ms_per_crop": 56.6, "params_m": 427.6, "size_fp32_mb": 1710},
+    {"model": "L14 (ViT-L-14/openai)", "prompt": "v2", "region_acc": 0.538, "region_acc_clear": 0.596, "macro_f1": 0.566, "auc": 0.825, "precision_at_best": 0.789, "recall_at_best": 0.909, "obj_kept": "30/33", "fp_kept": "8/19", "image_acc_hybrid": 0.692, "image_acc_whole": 0.769, "ms_per_crop": 56.6, "params_m": 427.6, "size_fp32_mb": 1710}
+  ],
+  "per_image_v2": {
+    "B32": {"cluster_omega_centauri": "O", "galaxy_m31_andromeda": "O", "galaxy_m51_whirlpool": "O", "nebula_horsehead_euclid": "O", "nebula_orion_hubble": "O", "nebula_pleiades_m45": "O", "nightsky_wide": "O", "synth_galaxy": "X", "synth_nebula": "X", "synth_phone": "X", "cluster_m13_globular": "O", "galaxy_m87_elliptical": "O", "galaxy_ngc147_dwarf": "X"},
+    "L14": {"cluster_omega_centauri": "O", "galaxy_m31_andromeda": "O", "galaxy_m51_whirlpool": "O", "nebula_horsehead_euclid": "O", "nebula_orion_hubble": "O", "nebula_pleiades_m45": "X", "nightsky_wide": "O", "synth_galaxy": "O", "synth_nebula": "X", "synth_phone": "X", "cluster_m13_globular": "O", "galaxy_m87_elliptical": "O", "galaxy_ngc147_dwarf": "X"}
+  }
+}

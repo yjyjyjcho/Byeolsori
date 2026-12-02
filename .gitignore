@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# 실험 산출물(재생성 가능)
+experiments/out/
+experiments/test_out/
+*.npz.tmp
+
+# 서버 로컬 파일
+clip-api/install.log
+clip-api/server.log
+clip-api/models/
