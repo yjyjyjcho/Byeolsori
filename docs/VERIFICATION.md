@@ -7,7 +7,7 @@
 
 | 검증 | 방법 | 결과 |
 |---|---|---|
-| 빌드 재현성 | `python3 web/build.py` → `web/index.html` | 배포본과 **바이트 단위 동일**(655,588 B, sha256 `34718249…`) |
+| 빌드 재현성 | `python3 web/build.py` → `web/index.html` | 배포본과 **바이트 단위 동일**(655,927 B, sha256 `5a185ebe…`) |
 | CLIP API 자기검사 | `python3 clip-api/clip_api.py --self-test` | `self-test OK` — 라우팅 6종(`/`·`/health` 503·404·OPTIONS 204·잘못된 JSON 400·잘못된 크롭 400)과 CORS 헤더 확인 |
 | 텍스트 임베딩 형식 | `text_embeds.json` v1·v2 각 5클래스 × 512차원 | 앱·서버가 같은 5클래스(`Nebula`·`Spiral Galaxy`·`Elliptical Galaxy`·`Star Cluster`·`Night Sky & Horizon`)를 쓴다 |
 | 앱 단독 동작 | `web/index.html` 을 브라우저로 열기 | 샘플 분석·재생·오버레이 저장이 서버 없이 동작(CLIP 은 자동 폴백) |
@@ -114,6 +114,6 @@ CSS 한 겹(`<style id="design-v22">`)과 마크업 문구 72곳 치환만 했�
 | 주요 회귀 | `test_audio_harmony` · `test_density_modes` 38/38 · `test_orchestra_scan` 63/63 · `test_mobile_overlay` 9/9 · `test_overlay_responsive` 10/10 · `test_clip_filter` 9/9 · `test_bgm_fixes` 8/8 · `test_modeC_proto` 25/25 | 전부 통과 |
 | 기존 id 보존 | v2.0 id 집합 ⊆ v2.2 id 집합 | 누락 0 |
 | 라이브 배포 | https://jdeepfish.com/byeolsori/ — HTTP 200, 본문이 로컬 빌드와 바이트 동일(Cloudflare 비콘 제외), 배지 `v2.2 · 4 pages`, 패널 14개, 390·1440 콘솔 오류 0, CLIP `/health` 203ms | **11/11 통과** |
-| 빌드 | `python3 web/build.py` | 655,588 B, sha256 `34718249…` (배포본과 동일) |
+| 빌드 | `python3 web/build.py` | 655,927 B, sha256 `5a185ebe…` (배포본과 동일) |
 
 디자인 기준: 배경 `#07090e`~`#0c1018`, 1px 헤어라인, 상태 전용 골드 `#e2b857`·시안 `#64b5f6`, `tabular-nums`, 모노 라벨. blur·글로우·그라데이션 배경·회전 테두리·그라데이션 글자·장식 이모지를 제거했다.
