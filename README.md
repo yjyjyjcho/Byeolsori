@@ -7,11 +7,13 @@
 
 **🔊 라이브 데모 — <https://jdeepfish.com/byeolsori/>**
 
-![별소리 v2.0 데스크톱 화면](docs/images/byeolsori-v2-desktop.jpg)
+![별소리 v2.1 데스크톱 화면](docs/images/byeolsori-v21-desktop.jpg)
 
-<img src="docs/images/byeolsori-v2-mobile.jpg" width="320" alt="별소리 v2.0 모바일 화면 (390×844)">
+<img src="docs/images/byeolsori-v21-mobile.jpg" width="320" alt="별소리 v2.1 모바일 화면 (390×844)">
+<img src="docs/images/byeolsori-v21-collapsed.jpg" width="320" alt="별소리 v2.1 모바일 — 접힌 설정 카드와 현재 값 요약">
 
 *데스크톱 1440×900 · 모바일 390×844 — 같은 단일 HTML, 같은 코드 경로.*
+*오른쪽: v2.1의 접기·펼치기 — 카드 제목 줄을 누르면 접히고, 오른쪽 요약(`잔잔 40음 · 150개 · AI ON`)만 남는다.*
 
 > *A single HTML page that reads an astronomical photograph — where the objects are, how bright and how hot
 > they are, how they are arranged — and turns that structure into music in the browser.
@@ -80,6 +82,19 @@ v2.0은 1차 검출이 뽑은 성운·은하 후보와 오탐 의심 별을 **96
 - **안전장치**: 서버 미응답·6초 타임아웃·CORS 실패면 **아무것도 지우지 않고** 경량 CV 결과로 계속하며, 실패 후 2분간은 재시도하지 않습니다.
 - 토글 상태는 브라우저에 기억됩니다. 서버가 꺼져 있어도 앱의 나머지 기능은 전부 동작합니다.
 
+### v2.1 — 전 페이지 배너 접기·펼치기
+
+![모바일 접힌 카드](docs/images/byeolsori-v21-collapsed.jpg)
+
+폰에서 화면을 내리면 설정 카드·설명 문단이 길게 이어져 정작 사진과 결과에 닿기 어려웠습니다.
+v2.1은 **메인·우주 이미지·스튜디오·실험실 4개 페이지의 패널 14개**를 제목 줄을 눌러 접고 펼 수 있게 했습니다.
+
+- **접힌 채로도 현재 값이 보인다** — 헤더 오른쪽에 요약(`잔잔 40음 · 150개 · AI ON`, `오케스트라 · 동 →`, `🎼 클래식`, `v1.0 → v2.1 · 12개`)과 `▸/▾` 화살표를 둡니다. 칩을 바꾸면 요약이 즉시 갱신됩니다.
+- **기본값은 화면 폭** — 폰·태블릿(≤900px)은 부가 설정·긴 설명이 접힌 채로 열리고, 데스크톱은 펼쳐집니다(버전 기록은 항상 접힘). 사용자가 직접 여닫은 패널만 `localStorage`에 저장됩니다.
+- **기존 동작은 그대로** — 14개 패널은 본문을 래퍼로 감싸고 헤더에 버튼을 넣은 것뿐이라, id·이벤트 핸들러·`window.__byeolsori` API·오디오·CLIP·미리보기 캔버스가 모두 그대로입니다. 헤더 터치 영역은 44px입니다.
+- **모바일 문서 높이** — 메인 3,334 → 1,927px(−42%), 실험실 3,983 → 871px(−78%), 스튜디오 2,114 → 1,629px(−23%), 우주 이미지 1,957 → 1,667px(−15%).
+- 자동 검증용 API도 함께 노출합니다: `window.__byeolsori.ui = { expandAll, collapseAll, open(id), close(id), isOpen(id), state() }`.
+
 ## 실측 근거
 
 ### CLIP 을 필터로 쓰는 이유 — 2026-11-20 실험 (13장 · 후보 영역 52개 · 육안 라벨)
@@ -100,7 +115,8 @@ v2.0은 1차 검출이 뽑은 성운·은하 후보와 오탐 의심 별을 **96
 | 항목 | 결과 |
 |---|---|
 | 회귀 테스트 | webapp · 4페이지 · 모바일 오버레이 · 오케스트라 63/63 · 지직거림 16/16 · 밀도 38/38 · 재생모드 38/38 · BGM 8/8·27/27·74/74 · 모드C 25/25 — 전부 통과 |
-| CLIP 필터 | `test_clip_filter.py` 11/11 (오탐 제거 반영 · 서버 미응답 폴백 · 토글 OFF 시 요청 0건 · 실제 서버 응답) |
+| 접기·펼치기 UI (v2.1 신규) | 14개 패널 × 접기/펼치기 · 요약 갱신 · 분석/재생/CLIP/BGM/라우팅 회귀 · 390×844·1440×900 콘솔 오류 0 · 가로 넘침 0 — **50/50** |
+| CLIP 필터 | `test_clip_filter.py` 9/9 (2026-12-02 재측정 — 오탐 제거 반영 · 서버 미응답 폴백 · 토글 OFF 시 요청 0건 · 실제 서버 응답 151ms) |
 | 실사진 | 폰 밤하늘 사진에서 후보 8개 중 광해 덩어리 3개 제거, 천체 5개 유지 |
 | 재현성 | `python3 web/build.py` 가 배포본 `web/index.html` 과 **바이트 단위로 동일**한 파일을 만든다 |
 
@@ -111,7 +127,7 @@ v2.0은 1차 검출이 뽑은 성운·은하 후보와 오탐 의심 별을 **96
 ```
 .
 ├── web/                      # 앱 — 이 폴더를 정적 호스팅하면 끝
-│   ├── index.html            #   빌드 산출물 v2.0 (단일 파일, 610KB)
+│   ├── index.html            #   빌드 산출물 v2.1 (단일 파일, 618KB)
 │   ├── build.py              #   src/app.html → index.html (자리표시자 3종 치환)
 │   ├── src/
 │   │   ├── app.html          #   앱 전체 소스(마크업·CSS·엔진·검출·합성)

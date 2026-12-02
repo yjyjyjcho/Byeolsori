@@ -974,6 +974,61 @@ footer.foot span{gap:8px;line-height:1.5}
   button.primary::after,button.gold::after{display:none}
 }
 </style>
+<style id="clp-v21">
+/* ── v2.1 접기·펼치기 패널(clp) ─────────────────────────────────────
+   헤더 = 기존 h3(또는 새 h4.clp-h) 안의 투명 button.clp-btn
+   본문 = div.clp-body (max-height+opacity 260ms, 닫힘이면 visibility:hidden + inert)
+   캔버스(#view·#livePrev·#curThumb)는 어떤 clp-body에도 들어 있지 않다. */
+.clp-btn,.clp-btn:hover,.clp-btn:active,.clp-btn:disabled{
+  appearance:none;-webkit-appearance:none;background:none;border:0;box-shadow:none;transform:none;filter:none;
+  margin:0;padding:0 2px;min-height:44px;width:100%;flex:1 1 auto;min-width:0;
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;
+  border-radius:8px;cursor:pointer;transition:color .15s;overflow:hidden}
+.clp-btn:hover{color:var(--ink)}
+.clp-btn:focus{outline:none}
+.clp-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 4px rgba(142,226,255,.16)}
+.clp-btn::after{display:none}
+/* 카드 제목 줄(h3) — 44px 터치 영역을 유지하면서 제목 줄 높이는 그대로 두도록 음수 여백 */
+.card h3>.clp-btn{margin:-12px 0}
+.clp-card>h3{transition:margin-bottom .26s ease}
+.clp-card.clp-is-closed>h3{margin-bottom:0}
+.clp-ttl{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.clp-sum{margin-left:auto;flex:0 1 auto;min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;
+  color:var(--ink3)}
+.clp-sum:empty{display:none}
+.clp-arr{flex:0 0 auto;width:1.2em;text-align:center;font-size:13px;line-height:1;letter-spacing:0;color:var(--ink3)}
+.clp-sum:empty+.clp-arr{margin-left:auto}
+.clp-btn[aria-expanded="false"] .clp-sum{color:var(--ink2)}
+/* 카드 안 부분 접기 헤더(h4) — 제목 줄처럼, 시안 바로 h3(금색)와 구분 */
+.clp-sub{margin-top:6px}
+.clp-h{margin:0;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.01em;color:var(--ink2)}
+.clp-h::before{content:"";width:3px;height:11px;border-radius:2px;flex:0 0 auto;background:rgba(142,226,255,.55)}
+/* 본문 래퍼 */
+.clp-body{display:flow-root;transition:max-height .26s ease,opacity .26s ease}
+.clp-body.clp-anim{overflow:hidden}
+.clp-body.clp-closed{max-height:0;opacity:0;overflow:hidden;visibility:hidden;
+  transition:max-height .26s ease,opacity .26s ease,visibility 0s linear .26s}
+/* 비교 카드(details) 요약 */
+.compare details>summary.clp-sumrow{min-width:0}
+.compare details>summary.clp-sumrow>#cmpTitle{flex:0 1 auto;min-width:0}
+.compare details>summary.clp-sumrow::after{margin-left:6px;flex:0 0 auto}
+.compare details>summary.clp-sumrow{min-height:44px}
+@media (max-width:640px){ .clp-sum{max-width:52%;font-size:10px} }
+/* r2-1 재생 방식: 접힘 상태에선 부제(#playModeHint) 숨김, 펼치면 표시 */
+.clp-btn[aria-expanded="false"] #playModeHint{display:none}
+/* r2-2 비교 카드: ≤520px에선 짧은 요약(data-short, 전체는 title), 제목 두 줄도 자연스럽게 */
+@media (max-width:520px){
+  .compare details>summary.clp-sumrow{align-items:center;padding:4px 0}
+  .compare details>summary.clp-sumrow>#cmpTitle{flex:1 1 auto;line-height:1.4}
+  .compare details>summary.clp-sumrow>.clp-sum{flex:0 0 auto;max-width:none;font-size:0}
+  .compare details>summary.clp-sumrow>.clp-sum::after{content:attr(data-short);font-size:10px}
+}
+/* r2-3 터치가 아닌 넓은 화면: 부분 접기 h4 헤더만 34px (카드 h3는 44px 유지) */
+@media (min-width:901px) and (hover:hover) and (pointer:fine){ .clp-h>.clp-btn{min-height:34px} }
+@media (prefers-reduced-motion:reduce){ .clp-body,.clp-body.clp-closed,.clp-card>h3{transition:none} }
+</style>
 </head>
 <body>
 <canvas id="sky" class="sky" aria-hidden="true"></canvas>
@@ -991,7 +1046,7 @@ footer.foot span{gap:8px;line-height:1.5}
       <h1>별소리 <small>ByeolSori</small></h1>
     </div>
     <p class="tagline">밤하늘 사진 한 장이면, 별과 성운이 <b>펜타토닉 선율</b>이 되어 들려옵니다.</p>
-    <span class="badge">v2.0 · 4 pages</span>
+    <span class="badge">v2.1 · 4 pages</span>
   </header>
 
   <nav class="topnav" aria-label="페이지 이동">
@@ -1058,17 +1113,25 @@ footer.foot span{gap:8px;line-height:1.5}
           <div class="fill" id="tlFill"></div>
         </div>
         <div class="trow"><span>0s</span><span id="tNow">0.0s</span><span id="tEnd">12.0s</span></div>
+        <div class="clp-sub" data-clp="clp-main-hint">
+          <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-hint-body"><span class="clp-ttl">읽는 법 · 이 사진이 소리가 되는 방식</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
+          <div class="clp-body" id="clp-main-hint-body">
         <p class="hintline" id="hintline">사진을 올리면 왼쪽→오른쪽 순서로 소리가 흐릅니다. 별 필터의 <b>연주 밀도</b> 설정에 맞춰 밝고 고른 위치의 주요 별만 골라 연주합니다. 그림을 누르면 그 자리의 소리만 1.5초 미리 들려줍니다. <b>광해 제거 보기</b>를 켜면 배경 광해를 걷어낸 사진 위에서 같은 표시를 봅니다.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <aside class="panel">
-      <div class="card pad">
-        <h3>들은 순서</h3>
+      <div class="card pad clp-card" data-clp="clp-main-order">
+        <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-order-body"><span class="clp-ttl">들은 순서</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
+        <div class="clp-body" id="clp-main-order-body">
         <div class="olist" id="olist"><p class="empty">아직 사진이 없습니다.</p></div>
+        </div>
       </div>
-      <div class="card pad">
-        <h3>별 필터</h3>
+      <div class="card pad clp-card" data-clp="clp-main-filter">
+        <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-filter-body"><span class="clp-ttl">별 필터</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
+        <div class="clp-body" id="clp-main-filter-body">
         <span class="sgl">연주 밀도 · 음색 최적화</span>
         <div class="chips" id="densChips" role="group" aria-label="연주 밀도와 음색 최적화">
           <button type="button" class="chip" data-dens="auto" aria-pressed="false">✨ 자동 최적화<small>사진 보고 40~96음 · 추천</small></button>
@@ -1103,9 +1166,11 @@ footer.foot span{gap:8px;line-height:1.5}
         </div>
         <p class="hintline" id="clipNote" role="status" aria-live="polite" style="margin:10px 0 0">사진을 열면 M8 CLIP이 오탐(가로등·건물 불빛·광해)을 판정해 알려 드립니다.</p>
         <p class="hintline" id="starCapNote" style="margin:10px 0 0"></p>
+        </div>
       </div>
-      <div class="card pad">
-        <h3>악기 팔레트 · 스캔 방향</h3>
+      <div class="card pad clp-card" data-clp="clp-main-palette">
+        <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-palette-body"><span class="clp-ttl">악기 팔레트 · 스캔 방향</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
+        <div class="clp-body" id="clp-main-palette-body">
         <span class="sgl">악기 팔레트</span>
         <div class="chips" id="palChips" role="group" aria-label="악기 팔레트">
           <button type="button" class="chip" data-pal="orchestra" aria-pressed="true">🎻 오케스트라<small>NASA 스타일 14악기 · 기본</small></button>
@@ -1121,9 +1186,11 @@ footer.foot span{gap:8px;line-height:1.5}
         </div>
         <p class="densnote" id="palNote" role="status" aria-live="polite">사진을 열면 지금 팔레트의 악기 구성과 스캔 방향을 여기 보여 드립니다.</p>
         <p class="hintline" style="margin:8px 0 0">오케스트라는 별의 색(보정색)·밝기로 현악·목관·금관·발현·저음/타악을 고르고, 성운은 현·금관의 지속음, 은하는 저음 드론으로 깔립니다. 방향은 <b>다음 재생</b>부터 적용됩니다.</p>
+        </div>
       </div>
-      <div class="card pad">
-        <h3>재생 방식 <span id="playModeHint">같은 사진, 세 가지 읽기</span></h3>
+      <div class="card pad clp-card" data-clp="clp-main-play">
+        <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-play-body"><span class="clp-ttl">재생 방식 <span id="playModeHint">같은 사진, 세 가지 읽기</span></span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
+        <div class="clp-body" id="clp-main-play-body">
         <div class="chips" id="playChips" role="group" aria-label="재생 방식">
           <button type="button" class="chip" data-play="classic" aria-pressed="true">🎼 클래식<small>좌 → 우 · 기존</small></button>
           <button type="button" class="chip" data-play="mst" aria-pressed="false">✨ 성좌 경로<small>MST · 성좌선</small></button>
@@ -1131,10 +1198,13 @@ footer.foot span{gap:8px;line-height:1.5}
         </div>
         <p class="densnote" id="playNote" role="status" aria-live="polite">사진을 열면 이 방식으로 연주할 음과 무대 표시를 여기 보여 드립니다.</p>
         <p class="hintline" style="margin:8px 0 0">클래식은 기존 그대로(스캔 방향 카드 적용), <b>성좌 경로</b>는 밝은 별 24개를 MST로 이어 하나의 선율로, <b>성운 하모니</b>는 성운 패드 위에 가까운 별 묶음을 7th/9th 화음으로 울립니다. 성좌 경로의 선율 악기는 <b>악기 팔레트</b>를 따르고, 성운 하모니의 화음은 팔레트와 무관하게 <b>웜 EP·성가대</b>로 고정입니다(같은 사진에서 음색 차이를 비교하기 쉽게). 방식은 <b>다음 재생</b>부터 적용됩니다.</p>
+        </div>
       </div>
-      <div class="card pad">
-        <h3>화면 읽기</h3>
+      <div class="card pad clp-card" data-clp="clp-main-read">
+        <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-main-read-body"><span class="clp-ttl">화면 읽기</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
+        <div class="clp-body" id="clp-main-read-body">
         <div class="summary" id="summary" role="status" aria-live="polite">사진을 올리면 결과를 글로도 읽어 드립니다.</div>
+        </div>
       </div>
     </aside>
   </div>
@@ -1160,9 +1230,14 @@ footer.foot span{gap:8px;line-height:1.5}
       <h3 id="liveTitle">🛰️ 실시간 우주·망원경 관측 연동</h3>
       <span class="live-badge" id="liveBadge">실시간 5계열 연동</span>
     </div>
+    <div class="clp-sub" data-clp="clp-nasa-lead">
+      <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-nasa-lead-body"><span class="clp-ttl">설명</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
+      <div class="clp-body" id="clp-nasa-lead-body">
     <p class="live-lead">브라우저가 <b>관측 이미지를 직접 받아</b> 캔버스에서 픽셀을 읽고(<code>crossorigin=anonymous</code> + <code>getImageData</code> 통과를 실측한 소스만),
       그 자리에서 <b>별·성운·행성 인식 → 오버레이 스샷 → 소리화</b>까지 이어집니다. 불러오면 <b>자동 인식·재생</b>,
       막히거나 끊겨도 <b>내장 샘플·내 사진 업로드</b>는 그대로 동작합니다.</p>
+      </div>
+    </div>
     <div class="live-grid" id="liveGrid" role="group" aria-label="실시간 관측 소스">
       <button type="button" class="livebtn" data-live="sun">☀️ 실시간 태양<small>NOAA GOES-19 SUVI · 1분 갱신</small></button>
       <button type="button" class="livebtn" data-live="earth">🌍 실시간 지구<small>NASA Worldview · MODIS 진광색</small></button>
@@ -1170,6 +1245,9 @@ footer.foot span{gap:8px;line-height:1.5}
       <button type="button" class="livebtn" data-live="latest">🌌 JWST·허블 최신<small>science.nasa.gov · 날짜순</small></button>
       <button type="button" class="livebtn" data-live="survey">🗺️ 실제 천구 서베이<small>Pan-STARRS1 · 좌표 관측</small></button>
     </div>
+    <div class="clp-sub" data-clp="clp-nasa-chan">
+      <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-nasa-chan-body"><span class="clp-ttl">관측 채널 · 대상 설정</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
+      <div class="clp-body" id="clp-nasa-chan-body">
     <div class="live-row">
       <span class="live-lbl" id="liveChanLbl">태양 채널</span>
       <div class="chips" id="liveChan" role="group" aria-labelledby="liveChanLbl">
@@ -1192,6 +1270,8 @@ footer.foot span{gap:8px;line-height:1.5}
         <button type="button" class="chip sm" data-tgt="M8">M8 석호</button>
         <button type="button" class="chip sm" data-tgt="M16">M16 독수리</button>
         <button type="button" class="chip sm" data-tgt="M104">M104 솜브레로</button>
+      </div>
+    </div>
       </div>
     </div>
     <div class="live-row live-search">
@@ -1268,11 +1348,19 @@ footer.foot span{gap:8px;line-height:1.5}
       <button type="button" class="ghost" id="bgmPreset" title="내장 샘플로 만든 추천 우주 BGM 클립 3개를 담습니다">✨ 추천 프리셋 담기</button>
       <span class="studio-badge" id="bgmBadge">클립 0개</span>
     </div>
+    <div class="clp-sub" data-clp="clp-studio-lead">
+      <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-studio-lead-body"><span class="clp-ttl">설명</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
+      <div class="clp-body" id="clp-studio-lead-body">
     <p class="studio-lead">사진마다 만든 별소리를 <b>클립</b>으로 담아 이어 붙이면 BGM이 됩니다.
       담긴 클립은 모두 <b>C 펜타토닉(공통 조성)</b>으로 정렬하고 음량을 맞춘 뒤,
       <b>80 BPM</b> 그리드 위에서 크로스페이드로 이어 붙입니다. 고른 길이만큼 반복해도 끊기지 않게
       끝의 잔향을 시작에 겹쳐 두었습니다.</p>
+      </div>
+    </div>
     <div class="clips" id="bgmClips"></div>
+    <div class="clp-sub" data-clp="clp-studio-tune">
+      <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-studio-tune-body"><span class="clp-ttl">연결 방식 · 루프 길이</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
+      <div class="clp-body" id="clp-studio-tune-body">
     <div class="studio-grid">
       <div>
         <span class="sgl">연결 방식</span>
@@ -1297,7 +1385,14 @@ footer.foot span{gap:8px;line-height:1.5}
       </div>
     </div>
     <div class="tune" id="bgmTune">클립을 담으면 조성·템포·음량 자동 튜닝 결과를 여기 보여 드립니다.</div>
+      </div>
+    </div>
+    <div class="clp-sub" data-clp="clp-studio-tip">
+      <h4 class="clp-h"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-studio-tip-body"><span class="clp-ttl">내보내기 팁</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h4>
+      <div class="clp-body" id="clp-studio-tip-body">
     <p class="hintline" style="margin:8px 2px 0">오래 반복할 때는 <b>WAV</b>를 권합니다 — MP3는 인코더 지연(약 25ms) 때문에 이음매에 아주 짧은 틈이 생길 수 있습니다(앱 안 미리듣기·WAV는 끊김 없음).</p>
+      </div>
+    </div>
     <div class="studio-actions">
       <button id="bgmPlay" class="primary" disabled>▶ BGM 미리듣기</button>
       <button id="bgmStop" disabled>■ 정지</button>
@@ -1322,8 +1417,9 @@ footer.foot span{gap:8px;line-height:1.5}
       <div class="psteps"><span>매핑 규칙</span><span>비교 듣기</span><span>선행연구</span><span>버전 기록</span></div>
     </div>
 
-<div class="card pad">
-        <h3>소리로 옮기는 규칙</h3>
+<div class="card pad clp-card" data-clp="clp-lab-rules">
+        <h3><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-lab-rules-body"><span class="clp-ttl">소리로 옮기는 규칙</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
+        <div class="clp-body" id="clp-lab-rules-body">
         <div class="map">
           <div><b>가로 위치</b>시간 (동 → / 서 ← 으로 바꿀 수 있다)</div>
           <div><b>세로 위치</b>음높이 (위 = 높은 음) · 남 ↓·북 ↑ 스캔에서는 시간축</div>
@@ -1338,10 +1434,12 @@ footer.foot span{gap:8px;line-height:1.5}
           <div><i style="background:#7BE3B0"></i>초록 천체 — 오보에 · 클라리넷 (신스: 뮤직박스·패드)</div>
         </div>
         <p class="hintline" style="margin:10px 0 0">v1.8의 <b>오케스트라 팔레트</b>는 NASA Chandra 「A Universe of Sound」처럼 별=점음, 성운·은하=현·금관의 지속음, 깊은 곳=콘트라베이스 드론으로 배치합니다. <b>천체 신스</b>로 바꾸면 v1.7 음색 그대로라 같은 사진으로 악기군과 신스를 번갈아 비교할 수 있습니다.</p>
+        </div>
       </div>
 
-    <section class="card pad" aria-labelledby="verTitle">
-      <h3 id="verTitle">버전 기록</h3>
+    <section class="card pad clp-card" data-clp="clp-lab-ver" aria-labelledby="verTitle">
+      <h3 id="verTitle"><button type="button" class="clp-btn" aria-expanded="true" aria-controls="clp-lab-ver-body"><span class="clp-ttl">버전 기록</span><span class="clp-sum"></span><span class="clp-arr" aria-hidden="true">▾</span></button></h3>
+        <div class="clp-body" id="clp-lab-ver-body">
       <ol class="verlist">
         <li><b>v1.0</b> 밤하늘 사진에서 별·성운을 찾아 펜타토닉으로 — 단일 HTML</li>
         <li><b>v1.1</b> 인식률 고도화(별 정밀도 1.00 · 성운 커버리지 0.83) · NASA·오픈소스 비교표</li>
@@ -1354,12 +1452,14 @@ footer.foot span{gap:8px;line-height:1.5}
         <li><b>v1.8</b> 오케스트라 악기군(현악·목관·금관·발현·저음/타악 14악기) · 성운 동서남북(동·서·남·북·방사) 스캔 · 악기 팔레트 비교</li>
         <li><b>v1.9</b> 재생 방식 3모드 — 클래식(좌→우) · 성좌 경로(MST·성좌선) · 성운 하모니(웜 EP + 성가대 패드 7th/9th 화음, DBSCAN 클러스터)</li>
         <li><b>v2.0</b> 🤖 AI 정밀 필터 — M8 서버의 CLIP ViT-B/32(ONNX int8)가 성운·은하 후보를 다시 판정해 광해·건물 불빛 오탐 제거, 미응답 시 경량 CV로 자동 fallback</li>
+        <li><b>v2.1</b> 📱 전 페이지 배너 접기·펼치기 — 메인·우주 이미지·스튜디오·실험실의 설정·설명 패널 14개를 제목 줄을 눌러 접고 펼침, 접힌 채로도 현재 설정을 요약(예: <b>잔잔 40음 · 150개 · AI ON</b>)으로 표시, 모바일 기본 접힘·선택은 기기에 저장</li>
       </ol>
+        </div>
     </section>
 
 <section class="card pad compare" aria-labelledby="cmpTitle">
-    <details open>
-      <summary><span id="cmpTitle">NASA · 오픈소스 천체 소리화 비교</span></summary>
+    <details open data-clp="clp-lab-compare">
+      <summary class="clp-sumrow"><span id="cmpTitle">NASA · 오픈소스 천체 소리화 비교</span><span class="clp-sum" aria-hidden="true"></span></summary>
       <p class="lead">소리화는 새 기술이 아닙니다. NASA는 관측 데이터를 <b>사람이 직접 편곡</b>해 감상용 작품을 만들고, 천문대는 <b>1차원 데이터</b>를 소리로 바꾸는 라이브러리를 공개합니다. 별소리가 메우는 칸은 <b>‘내가 찍은 2D 사진 한 장’</b>입니다.</p>
       <p class="cmp-guide">아래 <b>들어보기</b>는 <b>지금 올린 사진</b>으로 바로 재생됩니다 — Astronify식은 화면을 가로 48칸으로 읽어 <b>단일 사인 스윕</b>(6.5초)으로, STRAUSS식은 검출된 별을 <b>단순 이벤트 톤</b>으로, 별소리는 <b>악기·화음</b>으로 들려줍니다. 재생 중에는 버튼이 <b>■</b> 로 바뀌고, 아래 <b>정지</b> 버튼으로도 멈춥니다.</p>
       <div class="cmp-wrap">
@@ -1417,7 +1517,7 @@ footer.foot span{gap:8px;line-height:1.5}
     <span>🧮 OpenCV 파이프라인 브라우저 이식</span>
     <span>📴 설치·서버 없이 오프라인 동작</span>
     <span>🛰️ 실시간 관측 연동 (NOAA · NASA · Pan-STARRS1)</span>
-    <span id="verTxt">v2.0 · 단일 HTML · 4개 페이지(메인·우주 이미지·스튜디오·실험실) · 재생 방식 3모드(클래식·성좌 경로·성운 하모니) · AI 정밀 필터(CLIP·M8)</span>
+    <span id="verTxt">v2.1 · 단일 HTML · 4개 페이지(메인·우주 이미지·스튜디오·실험실) · 재생 방식 3모드 · AI 정밀 필터(CLIP·M8) · 전 페이지 배너 접기·펼치기</span>
   </footer>
   <div class="playbar" id="playbar">
     <button id="btnPlay2" class="primary" disabled style="flex:1">▶ 전체 듣기</button>
@@ -6258,6 +6358,227 @@ if(toMain) toMain.onclick=()=>{
   }
   paint();
   let t=0; window.addEventListener("resize",function(){ clearTimeout(t); t=setTimeout(paint,180); },{passive:true});
+})();
+</script>
+<script id="clp-v21-js">
+/* ── v2.1 접기·펼치기 패널(clp) — 상태 저장·요약 갱신·테스트 API ──────────────
+   · 기본: 뷰포트 ≤900px면 부가 패널 접힘, >900px면 펼침(버전 기록은 항상 접힘)
+   · 사용자가 직접 여닫은 패널만 localStorage 'byeolsori.clp.v21'에 저장
+   · 요약은 이벤트 위임(click/input/change) + MutationObserver로 즉시 갱신(폴링 없음)
+   · window.__byeolsori.ui = {expandAll, collapseAll, open, close, isOpen, state} */
+(function(){
+  'use strict';
+  var KEY='byeolsori.clp.v21', BP=900, DUR=280;
+  var mqNarrow=window.matchMedia?window.matchMedia('(max-width:'+BP+'px)'):null;
+  var mqReduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+  function narrow(){ return mqNarrow?mqNarrow.matches:(window.innerWidth||1024)<=BP; }
+  function reduced(){ return !!(mqReduce&&mqReduce.matches); }
+  function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+  var stored=load();
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(stored)); }catch(e){} }
+  function q(sel){ return document.querySelector(sel); }
+  function txt(n){ return n?(n.textContent||'').replace(/\s+/g,' ').trim():''; }
+  function pressed(group){ return q(group+' [aria-pressed="true"]'); }
+  /* 칩의 본문 글자(<small> 설명 제외). keepEmoji=false면 앞의 이모지·기호를 뗀다 */
+  function chipText(b,keepEmoji){
+    if(!b) return '';
+    var t=''; for(var i=0;i<b.childNodes.length;i++){ var n=b.childNodes[i]; if(n.nodeType===3) t+=n.nodeValue; }
+    t=t.replace(/\s+/g,' ').trim();
+    if(!keepEmoji){ try{ t=t.replace(/^[^\p{L}\p{N}]+/u,'').trim(); }catch(e){} }
+    return t;
+  }
+  function num(sel){ var v=txt(q(sel)); return /^\d+$/.test(v)?v:''; }
+
+  var DENS_KO={auto:'자동',calm:'잔잔',rich:'풍성',galaxy:'은하수'};
+  /* def: 'narrow' = ≤900px 접힘 / 'closed' = 항상 접힘 */
+  var DEFS=[
+    {id:'clp-main-order', page:'main', def:'narrow', watch:['#olist'],
+     sum:function(){ return document.querySelectorAll('#olist button').length+'개'; }},
+    {id:'clp-main-filter', page:'main', def:'narrow', watch:['#densChips','#starCap','#starBrightChips','#clipChips','#starBrightVal'],
+     sum:function(){
+       var d=pressed('#densChips'), parts=[];
+       if(d){ var k=d.getAttribute('data-dens'), m=/(\d+(?:~\d+)?)음/.exec(txt(d.querySelector('small')));
+              parts.push((DENS_KO[k]||chipText(d))+(m?' '+m[1]+'음':'')); }
+       var c=pressed('#starCap'); if(c) parts.push(chipText(c));
+       var r=q('#starBright'); if(r && +r.value>0) parts.push('밝기 '+r.value+'+');
+       var ai=q('#clipToggle'); if(ai) parts.push('AI '+(ai.getAttribute('aria-pressed')==='true'?'ON':'OFF'));
+       return parts.join(' · ');
+     }},
+    {id:'clp-main-palette', page:'main', def:'narrow', watch:['#palChips','#scanChips','#scanDirVal'],
+     sum:function(){ var p=chipText(pressed('#palChips')), d=txt(q('#scanDirVal'))||chipText(pressed('#scanChips'),true);
+       return [p,d].filter(Boolean).join(' · '); }},
+    {id:'clp-main-play', page:'main', def:'narrow', watch:['#playChips'],
+     sum:function(){ return chipText(pressed('#playChips'),true); }},
+    {id:'clp-main-read', page:'main', def:'narrow', watch:['#nStars','#nNeb','#nPlanet','#summary'],
+     sum:function(){ var s=num('#nStars'), n=num('#nNeb'), p=num('#nPlanet');
+       if(!s && !n) return '아직 없음';
+       return '별 '+(s||0)+' · 성운 '+(n||0)+(p&&+p>0?' · 행성 '+p:''); }},
+    {id:'clp-main-hint', page:'main', def:'narrow', watch:['#hintline'],
+     sum:function(){ var m=/(\d+)개를 골라/.exec(txt(q('#hintline'))); return m?'주요 별 '+m[1]+'개':'안내'; }},
+    {id:'clp-nasa-lead', page:'nasa', def:'narrow', sum:function(){ return '픽셀 판독 → 인식 → 소리화'; }},
+    {id:'clp-nasa-chan', page:'nasa', def:'narrow', watch:['#liveChan','#liveTarget'],
+     sum:function(){ return [chipText(pressed('#liveChan')),chipText(pressed('#liveTarget'))].filter(Boolean).join(' · '); }},
+    {id:'clp-studio-lead', page:'studio', def:'narrow', sum:function(){ return 'C 펜타토닉 · 80 BPM'; }},
+    {id:'clp-studio-tune', page:'studio', def:'narrow', watch:['#bgmMode','#bgmLoopChips'],
+     sum:function(){
+       var m=chipText(pressed('#bgmMode')), l=chipText(pressed('#bgmLoopChips'));
+       if(!l){ var mi=parseInt((q('#bgmMin')||{}).value,10)||0, se=parseInt((q('#bgmSec')||{}).value,10)||0;
+               l=(mi?mi+'분':'')+(se?(mi?' ':'')+se+'초':''); }
+       return [m,l].filter(Boolean).join(' · ');
+     }},
+    {id:'clp-studio-tip', page:'studio', def:'narrow', sum:function(){ return 'WAV 권장'; }},
+    {id:'clp-lab-rules', page:'lab', def:'narrow',
+     sum:function(){ return document.querySelectorAll('[data-clp="clp-lab-rules"] .map>div').length+'규칙 · 색 '+
+                            document.querySelectorAll('[data-clp="clp-lab-rules"] .legend>div').length+'종'; }},
+    {id:'clp-lab-ver', page:'lab', def:'closed',
+     sum:function(){ var li=document.querySelectorAll('[data-clp="clp-lab-ver"] .verlist>li'); if(!li.length) return '';
+       return txt(li[0].querySelector('b'))+' → '+txt(li[li.length-1].querySelector('b'))+' · '+li.length+'개'; }},
+    {id:'clp-lab-compare', page:'lab', def:'narrow', kind:'details',
+     sum:function(){ return 'NASA · Astronify · STRAUSS · 별소리'; }}
+  ];
+
+  var P={}, ORDER=[];
+  DEFS.forEach(function(d){
+    var root=q('[data-clp="'+d.id+'"]'); if(!root) return;
+    var p={id:d.id, def:d.def, page:d.page, kind:d.kind||'body', sumFn:d.sum, root:root, open:null, t:0};
+    if(p.kind==='details'){ p.det=root; p.sumEl=root.querySelector('summary .clp-sum'); }
+    else{
+      p.btn=root.querySelector('.clp-btn'); p.body=document.getElementById(d.id+'-body');
+      p.sumEl=p.btn&&p.btn.querySelector('.clp-sum'); p.arr=p.btn&&p.btn.querySelector('.clp-arr');
+      if(!p.btn||!p.body) return;
+    }
+    p.watch=(d.watch||[]).map(q).filter(Boolean);
+    P[d.id]=p; ORDER.push(d.id);
+  });
+
+  function defaultOpen(p){ return p.def==='closed'?false:!narrow(); }
+  function hasStored(id){ return Object.prototype.hasOwnProperty.call(stored,id)&&typeof stored[id]==='boolean'; }
+  function wanted(p){ return hasStored(p.id)?stored[p.id]:defaultOpen(p); }
+
+  function setOpen(p,open,anim){
+    open=!!open;
+    if(p.kind==='details'){ p.open=open; if(p.det.open!==open){ p.progSet=true; p.det.open=open; } return; }
+    if(p.open===open) return;
+    p.open=open;
+    var b=p.body;
+    p.btn.setAttribute('aria-expanded',String(open));
+    if(p.arr) p.arr.textContent=open?'▾':'▸';
+    if(p.root.classList.contains('clp-card')) p.root.classList.toggle('clp-is-closed',!open);
+    clearTimeout(p.t);
+    anim=anim&&!reduced()&&b.offsetParent!==null;
+    if(open){
+      b.inert=false; b.removeAttribute('inert');
+      if(anim){
+        b.classList.add('clp-anim'); b.style.maxHeight='0px'; b.classList.remove('clp-closed');
+        void b.offsetHeight; b.style.maxHeight=b.scrollHeight+'px';
+        p.t=setTimeout(function(){ b.style.maxHeight=''; b.classList.remove('clp-anim'); },DUR);
+      }else{ b.classList.remove('clp-closed','clp-anim'); b.style.maxHeight=''; }
+    }else{
+      /* 닫힘: 즉시 inert(탭 순서·포커스 제외), 전환이 끝나면 visibility:hidden(클래스의 지연 전환) */
+      if(anim){
+        b.classList.add('clp-anim'); b.style.maxHeight=b.scrollHeight+'px'; void b.offsetHeight;
+        b.classList.add('clp-closed'); b.style.maxHeight='0px';
+        p.t=setTimeout(function(){ b.style.maxHeight=''; b.classList.remove('clp-anim'); },DUR);
+      }else{ b.classList.add('clp-closed'); b.classList.remove('clp-anim'); b.style.maxHeight=''; }
+      b.inert=true; b.setAttribute('inert','');
+    }
+  }
+
+  /* 요약 갱신 */
+  function updateSum(p){
+    if(!p.sumEl) return;
+    var v=''; try{ v=p.sumFn?String(p.sumFn()||''):''; }catch(e){ v=''; }
+    if(p.sumEl.textContent!==v) p.sumEl.textContent=v;
+    if(p.kind!=='details') p.sumEl.title=v;
+    else{ /* r2-2: 좁은 화면용 짧은 요약(CSS attr(data-short)), 전체 문구는 title */
+      var n=p.det.querySelectorAll('table.cmp tbody tr').length, sh=n?n+'도구 비교':v;
+      if(p.sumEl.getAttribute('data-short')!==sh) p.sumEl.setAttribute('data-short',sh);
+      if(p.sumEl.title!==v) p.sumEl.title=v;
+    }
+  }
+  function updateAll(){ ORDER.forEach(function(id){ updateSum(P[id]); }); }
+  var queued=false;
+  function schedule(){
+    if(queued) return; queued=true;
+    var run=function(){ queued=false; updateAll(); };
+    if(window.queueMicrotask) queueMicrotask(run); else Promise.resolve().then(run);
+  }
+
+  /* 헤더 버튼(이벤트 위임) — Enter/Space는 button 기본 동작으로 click이 된다 */
+  document.addEventListener('click',function(ev){
+    var t=ev.target, btn=t&&t.closest?t.closest('.clp-btn'):null;
+    if(btn){
+      var root=btn.closest('[data-clp]'), p=root&&P[root.getAttribute('data-clp')];
+      if(p&&p.kind!=='details'){ var nv=!p.open; setOpen(p,nv,true); stored[p.id]=nv; save(); }
+    }else{
+      var sm=t&&t.closest?t.closest('summary'):null, dp=sm&&sm.parentNode&&sm.parentNode.getAttribute&&P[sm.parentNode.getAttribute('data-clp')];
+      if(dp&&dp.kind==='details') dp.userPending=true;
+    }
+    /* 칩 클릭 → 상태 반영 후 요약 갱신(앱 핸들러가 먼저 돌도록 다음 틱) */
+    setTimeout(schedule,0);
+  },false);
+  document.addEventListener('input',schedule,true);
+  document.addEventListener('change',function(){ setTimeout(schedule,0); },true);
+
+  /* 비교 카드: 네이티브 details — 사용자가 summary로 여닫은 경우만 저장 */
+  ORDER.forEach(function(id){
+    var p=P[id]; if(p.kind!=='details') return;
+    p.det.addEventListener('toggle',function(){
+      p.open=p.det.open;
+      if(p.userPending){ p.userPending=false; stored[p.id]=p.det.open; save(); }
+      p.progSet=false;
+    });
+  });
+
+  /* MutationObserver: aria-pressed·disabled·자식·글자 변경 감지 */
+  if(window.MutationObserver){
+    var mo=new MutationObserver(schedule);
+    ORDER.forEach(function(id){
+      P[id].watch.forEach(function(el){
+        mo.observe(el,{attributes:true,attributeFilter:['aria-pressed','disabled','value'],childList:true,subtree:true,characterData:true});
+      });
+    });
+  }
+
+  /* 초기 상태(애니메이션 없이) + 뷰포트 경계 변화 시 저장값 없는 패널만 기본값으로 */
+  ORDER.forEach(function(id){ var p=P[id]; setOpen(p,wanted(p),false); });
+  updateAll();
+  /* matchMedia change가 오지 않는 환경(일부 웹뷰·백그라운드 탭)을 위해 resize로도 경계 통과를 확인 */
+  var lastNarrow=narrow(), rzT=0;
+  function onBP(){
+    var nw=narrow(); if(nw===lastNarrow) return; lastNarrow=nw;
+    ORDER.forEach(function(id){ var p=P[id]; if(!hasStored(id)) setOpen(p,defaultOpen(p),true); });
+  }
+  if(mqNarrow){ if(mqNarrow.addEventListener) mqNarrow.addEventListener('change',onBP); else if(mqNarrow.addListener) mqNarrow.addListener(onBP); }
+  window.addEventListener('resize',function(){ clearTimeout(rzT); rzT=setTimeout(onBP,150); },{passive:true});
+
+  /* 테스트 API (저장하지 않음 — 사용자 조작만 저장) */
+  function find(id){ if(!id) return null; id=String(id); return P[id]||P['clp-'+id]||null; }
+  var api={
+    expandAll:function(){ ORDER.forEach(function(id){ setOpen(P[id],true,false); }); updateAll(); return ORDER.length; },
+    collapseAll:function(){ ORDER.forEach(function(id){ setOpen(P[id],false,false); }); updateAll(); return ORDER.length; },
+    open:function(id){ var p=find(id); if(!p) return false; setOpen(p,true,false); return true; },
+    close:function(id){ var p=find(id); if(!p) return false; setOpen(p,false,false); return true; },
+    isOpen:function(id){ var p=find(id); if(!p) return null; return p.kind==='details'?!!p.det.open:!!p.open; },
+    state:function(){
+      updateAll();
+      var o={};
+      ORDER.forEach(function(id){ var p=P[id];
+        o[id]={open:api.isOpen(id), summary:p.sumEl?p.sumEl.textContent:'', page:p.page,
+               source:hasStored(id)?'stored':'default', defaultOpen:defaultOpen(p)}; });
+      return o;
+    },
+    ids:function(){ return ORDER.slice(); },
+    reset:function(){ stored={}; try{ localStorage.removeItem(KEY); }catch(e){} ORDER.forEach(function(id){ setOpen(P[id],defaultOpen(P[id]),false); }); },
+    KEY:KEY, BREAKPOINT:BP
+  };
+  function attach(){
+    var g=window.__byeolsori;
+    if(g && (typeof g==='object'||typeof g==='function')){ if(g.ui!==api) g.ui=api; }
+    else { window.__byeolsori={ui:api}; }
+  }
+  attach();
+  window.addEventListener('load',attach);
 })();
 </script>
 </body>

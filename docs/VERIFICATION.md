@@ -1,4 +1,4 @@
-# 검증 기록 — 별소리 v2.0
+# 검증 기록 — 별소리 v2.1
 
 측정 시점: **2026-12-02**. 브라우저 검증은 Playwright Chromium(헤드리스, 1440×900 · 834×1112 · 390×844)에서 수행했다.
 개발 중 사용한 Playwright 회귀 스크립트는 이 저장소에 포함하지 않았다(작업 환경 경로에 묶여 있다). 아래 표는 그 실행 결과와, 이 저장소에서 **다시 돌릴 수 있는 검증**을 구분해 적었다.
@@ -7,7 +7,7 @@
 
 | 검증 | 방법 | 결과 |
 |---|---|---|
-| 빌드 재현성 | `python3 web/build.py` → `web/index.html` | 배포본과 **바이트 단위 동일**(610,696 B, sha256 `b18659a4…`) |
+| 빌드 재현성 | `python3 web/build.py` → `web/index.html` | 배포본과 **바이트 단위 동일**(632,499 B, sha256 `e59f028e…`) |
 | CLIP API 자기검사 | `python3 clip-api/clip_api.py --self-test` | `self-test OK` — 라우팅 6종(`/`·`/health` 503·404·OPTIONS 204·잘못된 JSON 400·잘못된 크롭 400)과 CORS 헤더 확인 |
 | 텍스트 임베딩 형식 | `text_embeds.json` v1·v2 각 5클래스 × 512차원 | 앱·서버가 같은 5클래스(`Nebula`·`Spiral Galaxy`·`Elliptical Galaxy`·`Star Cluster`·`Night Sky & Horizon`)를 쓴다 |
 | 앱 단독 동작 | `web/index.html` 을 브라우저로 열기 | 샘플 분석·재생·오버레이 저장이 서버 없이 동작(CLIP 은 자동 폴백) |
@@ -26,10 +26,35 @@
 | `test_playmodes_app` | 클래식 기본값 보존·MST 간선 수·DBSCAN 화음·발음 예산·3모드 오프라인 렌더 | 38/38 |
 | `test_modeC_proto` | 성운 하모니 프로토타입 | 25/25 |
 | `test_bgm_layer` / `test_bgm_fixes` / `test_bgm_planet` | 루프 겹치기 30초·1분·3분·5분, 내보내기, 행성 BGM | 27/27 · 8/8 · 74/74 |
-| `test_clip_filter` (v2.0 신규) | 후보 전송→오탐 제거 반영 / 서버 미응답 폴백(객체 유지) / 토글 OFF 시 요청 0건 / 실제 CLIP 서버 응답 | 11/11 |
+| `test_clip_filter` (v2.0 신규) | 후보 전송→오탐 제거 반영 / 서버 미응답 폴백(객체 유지) / 토글 OFF 시 요청 0건 / 실제 CLIP 서버 응답 | 9/9 (2026-12-02 재측정) |
+| `verify_v21` (v2.1 신규) | 14개 패널 구조·기본값·접기/펼치기·요약 갱신·inert·저장·reduce-motion + 분석·재생·CLIP·BGM·라우팅·캐버스 회귀 | 50/50 |
 | `test_mobile_audio_perf` | 4배 CPU 스로틀에서 재생 유지 | 통과 |
 
-## 3. 이번 릴리스에서 다시 측정한 값
+## 3. v2.1 — 접기·펼치기 (2026-12-02)
+
+패널 14개(메인 6 · 우주 이미지 2 · 스튜디오 3 · 실험실 3)를 제목 줄 버튼으로 접고 펼친다. 기본값은 화면 폭(≤900px 접힘), 사용자가 여닫은 패널만 `localStorage['byeolsori.clp.v21']`에 저장한다.
+
+| 항목 | 결과 |
+|---|---|
+| 헤더 터치 높이 | 카드 제목(h3) 44px · 부분 접기(h4) 44px(터치) / 34px(마우스용 넓은 화면) |
+| 패널 구조 | 14개 · 중복 id 0 · 전부 `aria-expanded`/`aria-controls` 연결 |
+| 접기/펼치기 | 4페이지 × 14패널 클릭 검증, 닫힌 본문 높이 0px · `inert` · 자식 포커스 불가 |
+| 요약 갱신 | 밀도·수량·밝기·CLIP·팔레트·스캔·재생 방식·채널·대상·연결 방식·루프 시간 변경 즉시 반영 |
+| 기존 id 보존 | v2.0 id 108개 → v2.1 123개, **누락 0**(추가만) |
+| 회귀 | 분석(별 105·성운 8) · 재생/정지 · CLIP 토글 · BGM 담기(클립 4개) · 비교 듣기 · 해시 라우팅 · 캐버스 3개 크기>0 |
+| 오류·넘침 | 390×844·1440×900 콘솔·pageerror 0 · 가로 넘침 0px |
+| 라이브 | `jdeepfish.com/byeolsori/` 632,866 B(Cloudflare 비콘 366 B 제외 시 빌드와 동일) · 배지 v2.1 · 접기 동작 · CLIP 217ms 응답 |
+
+**모바일 문서 높이(390×844, 기본 접힘)**
+
+| 페이지 | v2.0 | v2.1 | 감소 |
+|---|---|---|---|
+| 메인 | 3,334 px | 1,927 px | −42% |
+| 우주 이미지 | 1,957 px | 1,667 px | −15% |
+| 스튜디오 | 2,114 px | 1,629 px | −23% |
+| 실험실 | 3,983 px | 871 px | −78% |
+
+## 4. 이번 릴리스에서 다시 측정한 값
 
 **CLIP API 로컬 기동** (CLIP ViT-B/32 ONNX int8, CPU 3스레드, `CLIP_DROP_P=0.7`)
 
@@ -52,7 +77,7 @@ GET /health → {"ok": true, "service": "byeolsori-clip", "version": "2.0.0",
 **폴백 확인** — 서버를 끄고 같은 화면을 열면 상태 문구가
 `🤖 M8 CLIP 응답 없음(Failed to fetch) — 기존 경량 CV 결과로 계속합니다.` 로 바뀌고, 객체·오버레이·연주는 그대로 동작한다(v2.0 배포 직후 실측).
 
-## 4. AI 비전 실험 (2026-11-20, `experiments/`)
+## 5. AI 비전 실험 (2026-11-20, `experiments/`)
 
 13장(공개 천체 이미지 10 + 합성 3) · 후보 영역 52개(육안 라벨, clear 47 / weak 5) 기준.
 
@@ -68,7 +93,7 @@ GET /health → {"ok": true, "service": "byeolsori-clip", "version": "2.0.0",
 - 소량 학습은 역효과: 이미지 단위 LOO 정확도 프로브 0.48, 프로토타입 0.40 < zero-shot 0.77.
 - 원자료: `experiments/results_compare.json`, `results_gpu_colab.json`, `results_sam.json`, `results_browser.json`, 라벨 `region_labels.json`.
 
-## 5. 보안 점검 (공개 배포 전)
+## 6. 보안 점검 (공개 배포 전)
 
 | 항목 | 결과 |
 |---|---|
