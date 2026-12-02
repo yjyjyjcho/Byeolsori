@@ -135,7 +135,7 @@ v2.0은 1차 검출이 뽑은 성운·은하 후보와 오탐 의심 별을 **96
 └── docs/
     ├── ARCHITECTURE.md       # 설계 결정과 트레이드오프
     ├── VERIFICATION.md       # 회귀·실측 기록
-    ├── presentation/byeolsori-presentation-v2.pdf   # 발표자료 31장
+    ├── presentation/별소리_천체소리화_발표_v3.pdf   # 발표자료 34장 (본문 20 + 부록 14)
     └── images/
 ```
 
@@ -198,7 +198,7 @@ window.ByeolSoriCLIP.setEndpoint('http://127.0.0.1:8788')
 - 설계 결정과 트레이드오프 — [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - 검증 기록 — [`docs/VERIFICATION.md`](docs/VERIFICATION.md)
 - AI 비전 모델 비교 실험 — [`experiments/VISION_EXPERIMENT.md`](experiments/VISION_EXPERIMENT.md)
-- 발표자료 (31장, PDF) — [`docs/presentation/byeolsori-presentation-v2.pdf`](docs/presentation/byeolsori-presentation-v2.pdf)
+- 발표자료 (34장, PDF) — [`docs/presentation/별소리_천체소리화_발표_v3.pdf`](docs/presentation/%EB%B3%84%EC%86%8C%EB%A6%AC_%EC%B2%9C%EC%B2%B4%EC%86%8C%EB%A6%AC%ED%99%94_%EB%B0%9C%ED%91%9C_v3.pdf)
 
 ---
 
