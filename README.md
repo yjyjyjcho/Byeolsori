@@ -26,7 +26,11 @@
 
 | 데스크톱 관측 콘솔 | 모바일 반응형 UI |
 |:---:|:---:|
-| ![데스크톱 화면](docs/images/byeolsori-v22-desktop.jpg) | <img src="docs/images/byeolsori-v22-mobile.jpg" width="300" alt="모바일 화면"> |
+| ![데스크톱 화면](docs/images/byeolsori-v24-desktop.jpg) | <img src="docs/images/byeolsori-v24-mobile.jpg" width="300" alt="모바일 화면"> |
+
+| 오프라인 별자리 패턴 매칭 | 2×2 콜라주 패널별 분석 |
+|:---:|:---:|
+| ![오리온자리 오버레이](docs/images/byeolsori-v24-orion.jpg) | ![4분할 콜라주](docs/images/byeolsori-v24-collage.jpg) |
 
 ---
 
@@ -61,18 +65,28 @@ flowchart LR
 
 ## Key Features
 
-### 1. 3가지 재생 모드 (Playback Modes)
+### 1. 4가지 재생 모드 (Playback Modes)
 * **🎼 클래식 (Classic Scan)**: 이미지를 설정된 방향(동·서·남·북·방사형)으로 스캔하며 천체의 X, Y 좌표를 시간과 음높이로 직관적으로 재생합니다.
 * **✨ 성좌 경로 (Constellation MST)**: 밝은 주요 별들을 가중치 최소 신장 트리(Minimum Spanning Tree)로 연결하여 별자리를 따라 흐르는 단일 멜로디 라인을 생성합니다.
 * **🌫️ 성운 하모니 (Nebula Harmony)**: 넓게 퍼진 가스 성운을 앰비언트 패드 드론으로 변환하고, 근접한 항성들을 DBSCAN 군집으로 묶어 풍성한 7th·9th 재즈/모던 화음을 연주합니다.
+* **🎬 시네마틱 (Cinematic, 96초)**: 성당 파이프 오르간 랭크(32′~2′)와 우주 드론 패드가 24마디 한 곡을 쌓고, 그 위로 사진의 별이 12초마다 벨로 흐릅니다. 음원 파일 없이 Web Audio로만 합성하며, 폰 스피커에서 지직거리지 않도록 동시 발음·오실레이터 상한과 55Hz 하이패스를 둡니다.
 
 ### 2. 하이브리드 CLIP 오탐 제거 & 무중단 폴백
 * 모바일 환경의 성능과 배터리를 고려하여 무거운 모델을 브라우저에 직접 탑재하는 대신 초경량 백엔드 API와 통신합니다.
 * 네트워크 지연, 서버 오프라인, CORS 차단 상황 발생 시 **0.1초 내 순수 규칙 기반 검출로 자동 무중단 폴백(Graceful Degradation)** 되어 끊김 없는 재생을 보장합니다.
 
-### 3. 반응형 천문 관측소 콘솔 UI
+### 3. 오프라인 별자리 패턴 매칭 (Plate Solving)
+* 폰으로 찍은 밤하늘 사진에서 검출한 별들로 **인터넷 없이** 별자리를 찾습니다. Vmag ≤ 4.5 별 919개와 IAU 88개 별자리 연결선 695개를 52KB 카탈로그로 앱에 내장했습니다.
+* 삼각형 변 비율 해시(회전·스케일 불변)로 후보를 찾고 RANSAC으로 유사변환을 추정해 **중심 RA/Dec·화각·회전각**을 확정합니다. 성공하면 그 별자리의 공식 연결선·이름·주요 항성(베텔게우스·리겔 등)을 사진 위에 겹쳐 그리고, 실패하면 거짓 별자리를 그리지 않고 미매칭으로 표시합니다.
+* 같은 카탈로그·같은 알고리즘의 파이썬 모듈(`clip-api/plate_solve.py`)을 두어 M8 같은 로컬 서버에서 배치 처리·교차 검증에 쓸 수 있습니다.
+
+### 4. 2×2 콜라주('인생네컷') 패널별 분석
+* 허블·제임스웹 최신 사진의 2×2 비교 콜라주는 가운데 십자 분할선과 패널마다 다른 배경 밝기 때문에 단일 배경 추정으로는 천체가 사라지고 분할선이 별로 오탐됩니다.
+* 중앙 띠의 세로·가로 밝기 프로파일에서 균일한 틈을 찾아 콜라주를 감지하고, 틈을 뺀 네 사분면을 **각각 독립적으로 배경 추정·검출**한 뒤 원본 좌표로 합칩니다. `4분할 콜라주 감지됨` 뱃지와 `전체 4패널 / 1·2·3·4` 토글로 원하는 컷만 크게 볼 수 있습니다.
+
+### 5. 반응형 천문 관측소 콘솔 UI
 * 불필요한 장식과 시각적 노이즈를 배제하고 천문 데이터 관측에 집중할 수 있는 미니멀 다크 에디토리얼 테마를 적용했습니다.
-* 모바일 뷰포트에서는 14개 설정 섹션이 자동으로 접히며 한 손 조작에 최적화된 컴팩트 내비게이션을 제공합니다.
+* 모바일 뷰포트에서는 설정 섹션이 자동으로 접히며 한 손 조작에 최적화된 컴팩트 내비게이션을 제공합니다.
 
 ---
 
@@ -142,11 +156,14 @@ Byeolsori/
 │   ├── clip_api.py            # ONNX Runtime 기반 경량 HTTP 서버
 │   ├── clip_filter.js         # 클라이언트 통신 및 자동 폴백 모듈
 │   └── text_embeds.json       # 5-Class 사전 임베딩 벡터
+├── tools/                     # 재현용 스크립트
+│   └── build_star_catalog.py  # 내장 별 카탈로그 생성(HYG + Stellarium IAU 88)
 ├── experiments/               # 비전 모델 벤치마크 및 실험 기록
 │   ├── VISION_EXPERIMENT.md   # 정량 평가 보고서 및 비교 표
 │   └── Astro_Vision_AI_Exp.ipynb
 └── docs/                      # 아키텍처 문서 및 발표 자료
     ├── ARCHITECTURE.md        # 시스템 설계 결정 및 기술 트레이드오프
+    ├── PLATE_SOLVING.md       # 오프라인 별자리 매칭·4분할 콜라주 설계와 검증
     ├── VERIFICATION.md        # 테스트 스위트 및 재현성 검증 보고서
     └── presentation/          # 기말 프로젝트 최종 발표자료 (v3 PDF)
 ```
@@ -156,6 +173,7 @@ Byeolsori/
 ## Documentation
 
 * [시스템 아키텍처 및 설계 결정 (Architecture Decisions)](docs/ARCHITECTURE.md)
+* [오프라인 별자리 매칭 · 4분할 콜라주 (Plate Solving)](docs/PLATE_SOLVING.md)
 * [비전 AI 모델 비교 실험 리포트 (Vision Experiment)](experiments/VISION_EXPERIMENT.md)
 * [프로젝트 발표 자료 (Slide Deck PDF)](docs/presentation/)
 
@@ -164,3 +182,7 @@ Byeolsori/
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
+내장 별자리 카탈로그(`catalog`)는 [HYG Database v4.1](https://github.com/astronexus/HYG-Database)(CC BY-SA 4.0)과
+[Stellarium](https://github.com/Stellarium/stellarium) `skycultures/modern`(GPL-2.0+)에서 생성했으며,
+해당 데이터 부분은 원 라이선스를 따릅니다. 재생성: `python3 tools/build_star_catalog.py`.
